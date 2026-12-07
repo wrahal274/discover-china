@@ -416,6 +416,22 @@ body.night-purple #theme-toggle {
   body.night-purple .card { transition: none; }
 }
 
+
+/* Midnight House Escape mini-game */
+.escape-game-wrap { max-width: 760px; margin: 28px auto 0; background: #17121d; color: #f7efff; border: 1px solid #8d6a9f; border-radius: 20px; padding: 22px; box-shadow: 0 12px 35px #0005; }
+.escape-game-wrap h3 { color: #f2d8ff; font-size: 25px; margin-bottom: 8px; }
+.escape-hud { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin: 16px 0; color:#f5d6a5; font-weight:bold; }
+.escape-room { min-height: 210px; padding: 22px; border-radius: 14px; background: radial-gradient(circle at 50% 15%, #55405e, #211a2b 65%, #100d17); border: 1px solid #9c7ca7; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:12px; }
+.escape-room-icon { font-size: 58px; }
+.escape-room-name { font-size: 22px; font-weight:bold; color:#ffe5b4; }
+.escape-room-desc { line-height:1.5; max-width:520px; }
+.escape-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.escape-actions button { border:0; border-radius:22px; padding:11px 17px; font-weight:bold; background:#e7c5ff; color:#281536; cursor:pointer; }
+.escape-actions button:disabled { opacity:.4; cursor:not-allowed; }
+.escape-actions button:hover:not(:disabled) { background:#fff; }
+.escape-log { min-height:48px; margin-top:14px; color:#f4d9a6; line-height:1.5; }
+body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
+
 </style>
 </head>
 
@@ -433,6 +449,7 @@ body.night-purple #theme-toggle {
     <a href="#home">Home</a>
     <a href="#cities">Cities</a>
     <a href="#feed">Feed</a>
+    <a href="#games">Games</a>
     <a href="#culture">Culture</a>
     <a href="#food">Food</a>
     <a href="#sleep-music">Sleep Music</a>
@@ -541,6 +558,35 @@ body.night-purple #theme-toggle {
       ></iframe>
       <div class="feed-post-label"><strong>★ SMART KIDS</strong><span>Video 3</span></div>
     </article>
+  </div>
+</section>
+
+
+<!-- ORIGINAL PLAYABLE ESCAPE GAME -->
+<section id="games">
+  <h2>🎮 Midnight House Escape</h2>
+  <p class="intro">A spooky little escape challenge! Explore the house, find three keys, solve the code, and get out before the caretaker catches you. No downloads needed.</p>
+  <div class="escape-game-wrap">
+    <h3>🏚️ The Old House</h3>
+    <p>Find the three keys hidden around the house. Then unlock the front door!</p>
+    <div class="escape-hud">
+      <span id="escape-keys">🗝️ Keys: 0/3</span>
+      <span id="escape-turns">👣 Moves: 0</span>
+    </div>
+    <div class="escape-room" aria-live="polite">
+      <div class="escape-room-icon" id="escape-icon">🚪</div>
+      <div class="escape-room-name" id="escape-room-name">Entrance Hall</div>
+      <p class="escape-room-desc" id="escape-room-desc">The front door is locked. There must be keys somewhere in this house.</p>
+    </div>
+    <div class="escape-actions">
+      <button type="button" onclick="escapeMove('north')">⬆️ Upstairs</button>
+      <button type="button" onclick="escapeMove('west')">⬅️ Kitchen</button>
+      <button type="button" onclick="escapeMove('east')">➡️ Living Room</button>
+      <button type="button" onclick="escapeMove('south')">⬇️ Front Door</button>
+      <button type="button" onclick="escapeSearch()">🔎 Search room</button>
+      <button type="button" onclick="escapeRestart()">↻ Restart</button>
+    </div>
+    <p class="escape-log" id="escape-log">Tip: Move between rooms and search each one. Watch out for the caretaker!</p>
   </div>
 </section>
 
@@ -733,6 +779,79 @@ function toggleNightTheme() {
   }
   applyNightTheme(savedTheme === "on");
 })();
+
+
+/* Midnight House Escape game logic */
+const escapeRooms = {
+  hall: {name:"Entrance Hall",icon:"🚪",desc:"The front door is locked tight. You need three keys to escape.",north:"landing",west:"kitchen",east:"living",south:null},
+  kitchen: {name:"Kitchen",icon:"🍽️",desc:"A quiet kitchen. Cupboards creak in the cold air.",east:"hall",north:"bathroom"},
+  living: {name:"Living Room",icon:"🛋️",desc:"A dusty sofa and an old cabinet sit in the moonlight.",west:"hall",north:"study"},
+  landing: {name:"Upstairs Landing",icon:"🪜",desc:"The floorboards creak. You hear slow footsteps nearby.",south:"hall",west:"bedroom",east:"study"},
+  bathroom: {name:"Bathroom",icon:"🛁",desc:"A mirror is covered in mist. Something glints near the sink.",south:"kitchen"},
+  study: {name:"Study",icon:"📚",desc:"Books and papers are scattered across the desk.",south:"living",west:"landing"},
+  bedroom: {name:"Bedroom",icon:"🛏️",desc:"The old bedroom is silent. Check around carefully.",east:"landing"}
+};
+let escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0};
+const escapeKeyRooms = ["kitchen","bathroom","bedroom"];
+function escapeRender(message) {
+  const room = escapeRooms[escapeState.room];
+  document.getElementById("escape-icon").textContent = room.icon;
+  document.getElementById("escape-room-name").textContent = room.name;
+  document.getElementById("escape-room-desc").textContent = room.desc;
+  document.getElementById("escape-keys").textContent = "🗝️ Keys: " + escapeState.keys.length + "/3";
+  document.getElementById("escape-turns").textContent = "👣 Moves: " + escapeState.moves;
+  if (message) document.getElementById("escape-log").textContent = message;
+}
+function escapeMove(direction) {
+  if (escapeState.over) return;
+  const next = escapeRooms[escapeState.room][direction];
+  if (!next) {
+    if (escapeState.room === "hall" && direction === "south") {
+      if (escapeState.keys.length === 3) {
+        escapeState.over = true;
+        escapeRender("🎉 YOU ESCAPED! You found all three keys and made it outside. Brilliant!");
+      } else {
+        escapeRender("🔒 The front door needs all three keys. Keep searching!");
+      }
+    } else escapeRender("There is no way through in that direction.");
+    return;
+  }
+  escapeState.room = next;
+  escapeState.moves++;
+  escapeState.caretaker++;
+  if (escapeState.caretaker % 5 === 0) {
+    escapeRender("😨 You hear the caretaker walking nearby! Stay quiet and keep exploring.");
+  } else {
+    escapeRender("You entered the " + escapeRooms[next].name + ". Search the room for useful items.");
+  }
+}
+function escapeSearch() {
+  if (escapeState.over) return;
+  escapeState.searches++;
+  const room = escapeState.room;
+  if (escapeKeyRooms.includes(room) && !escapeState.keys.includes(room)) {
+    escapeState.keys.push(room);
+    escapeState.moves++;
+    escapeRender("✨ You found a key in the " + escapeRooms[room].name + "! " + (escapeState.keys.length === 3 ? "All keys found — return to the entrance hall!" : "Keep looking for the other keys."));
+    return;
+  }
+  if (room === "study" && !escapeState.codeFound) {
+    escapeState.codeFound = true;
+    escapeState.moves++;
+    escapeRender("📜 You found a note: 'The safest way out is the front door.' Keep collecting the keys!");
+    return;
+  }
+  escapeState.moves++;
+  if (escapeState.searches % 3 === 0) {
+    escapeRender("😰 A floorboard creaks behind you. The caretaker is close! Try another room.");
+  } else {
+    escapeRender("You searched carefully, but found nothing here. Try another room.");
+  }
+}
+function escapeRestart() {
+  escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0,codeFound:false};
+  escapeRender("New game started! Find the three keys and escape through the front door.");
+}
 
 function showMessage() {
   document.getElementById("message").innerHTML =
