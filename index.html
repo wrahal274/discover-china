@@ -458,6 +458,26 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 
 
 
+
+/* Discover China public chat */
+#community-chat { background:linear-gradient(135deg,#fff4df,#ffe7c2); }
+.chat-panel { max-width:760px; margin:28px auto 0; padding:22px; border-radius:20px; background:#fff; box-shadow:0 8px 28px #5b240022; text-align:left; }
+.chat-panel label { display:block; margin:12px 0 6px; font-weight:bold; color:#7b1717; }
+.chat-panel input,.chat-panel textarea { width:100%; padding:12px 14px; border:1px solid #d9b9a2; border-radius:10px; font:inherit; }
+.chat-panel textarea { min-height:90px; resize:vertical; }
+.chat-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.chat-status { min-height:24px; margin-top:12px; font-weight:bold; color:#7b1717; }
+.chat-messages { display:grid; gap:12px; margin-top:22px; }
+.chat-message { padding:13px 15px; border-radius:12px; background:#fff6e9; border:1px solid #f0d7b8; overflow-wrap:anywhere; }
+.chat-message strong { color:#9d1717; }
+.chat-message time { display:block; margin-top:6px; color:#806d60; font-size:12px; }
+body.night-purple #community-chat { background:linear-gradient(135deg,#211536,#30204a); }
+body.night-purple .chat-panel { background:#211832; border:1px solid #a77bd055; color:#f6edff; }
+body.night-purple .chat-panel label,body.night-purple .chat-message strong,body.night-purple .chat-status { color:#e7caff; }
+body.night-purple .chat-panel input,body.night-purple .chat-panel textarea { background:#160f25; color:#fff; border-color:#795a91; }
+body.night-purple .chat-message { background:#302244; border-color:#71518a; }
+body.night-purple .chat-message time { color:#cbb6dc; }
+
 </style>
 </head>
 
@@ -687,6 +707,28 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
         allowfullscreen
       ></iframe>
     </div>
+  </div>
+</section>
+
+
+<!-- PUBLIC COMMUNITY CHAT -->
+<section id="community-chat">
+  <h2>💬 Discover China Community</h2>
+  <p class="intro">Say hello to other visitors! Choose a nickname and share a friendly message.</p>
+  <div class="chat-panel">
+    <form id="public-chat-form">
+      <label for="chat-nickname">Nickname (1–20 characters)</label>
+      <input id="chat-nickname" name="nickname" maxlength="20" required autocomplete="nickname" placeholder="Your nickname">
+      <label for="chat-message">Message (1–300 characters)</label>
+      <textarea id="chat-message" name="message" maxlength="300" required placeholder="Write a friendly message..."></textarea>
+      <div class="chat-actions">
+        <button class="btn" type="submit" id="chat-send">Send message 💌</button>
+        <button class="btn" type="button" id="chat-refresh">Refresh messages ↻</button>
+      </div>
+      <p class="chat-status" id="chat-status" role="status" aria-live="polite">Loading messages…</p>
+    </form>
+    <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+    <p style="font-size:13px;line-height:1.5;margin-top:16px;color:inherit;">Please be respectful. Don't share personal information. Nicknames are not verified identities, and messages may be visible to everyone.</p>
   </div>
 </section>
 
@@ -1016,6 +1058,87 @@ window.addEventListener("resize",()=>{if(escapeRenderer&&escapeCamera){const w=e
 
 
 escapeInit3D();
+
+
+/* Discover China public chat connection */
+const CHAT_SUPABASE_URL = "https://chtouabaohaubuazvzed.supabase.co";
+const CHAT_PUBLISHABLE_KEY = "sb_publishable_KQ_NaPxupwGtPcsKZD616g_La0j-YN3";
+const CHAT_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/send-chat-message";
+const CHAT_REST_URL = CHAT_SUPABASE_URL + "/rest/v1/chat_messages";
+
+function chatHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "apikey": CHAT_PUBLISHABLE_KEY,
+    "Authorization": "Bearer " + CHAT_PUBLISHABLE_KEY
+  };
+}
+
+async function loadChatMessages() {
+  const status = document.getElementById("chat-status");
+  const list = document.getElementById("chat-messages");
+  status.textContent = "Loading messages…";
+  try {
+    const response = await fetch(CHAT_REST_URL + "?select=id,nickname,message,created_at&order=created_at.desc&limit=50", {
+      headers: { "apikey": CHAT_PUBLISHABLE_KEY, "Authorization": "Bearer " + CHAT_PUBLISHABLE_KEY }
+    });
+    if (!response.ok) throw new Error("Could not load messages (" + response.status + ").");
+    const messages = await response.json();
+    list.replaceChildren();
+    messages.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "chat-message";
+      const author = document.createElement("strong");
+      author.textContent = item.nickname;
+      const body = document.createElement("p");
+      body.textContent = item.message;
+      const time = document.createElement("time");
+      const date = new Date(item.created_at);
+      time.dateTime = item.created_at;
+      time.textContent = date.toLocaleString();
+      card.append(author, body, time);
+      list.appendChild(card);
+    });
+    status.textContent = messages.length ? "Showing the latest " + messages.length + " messages." : "No messages yet. Be the first to say hello!";
+  } catch (error) {
+    status.textContent = error.message || "Could not load messages.";
+  }
+}
+
+document.getElementById("public-chat-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const nicknameInput = document.getElementById("chat-nickname");
+  const messageInput = document.getElementById("chat-message");
+  const sendButton = document.getElementById("chat-send");
+  const status = document.getElementById("chat-status");
+  const nickname = nicknameInput.value.trim();
+  const message = messageInput.value.trim();
+  if (!nickname || nickname.length > 20 || !message || message.length > 300) {
+    status.textContent = "Please check the nickname and message lengths.";
+    return;
+  }
+  sendButton.disabled = true;
+  status.textContent = "Sending your message…";
+  try {
+    const response = await fetch(CHAT_FUNCTION_URL, {
+      method: "POST",
+      headers: chatHeaders(),
+      body: JSON.stringify({ nickname, message })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent (" + response.status + ").");
+    messageInput.value = "";
+    status.textContent = "Message sent! 🎉";
+    await loadChatMessages();
+  } catch (error) {
+    status.textContent = error.message || "Something went wrong while sending.";
+  } finally {
+    sendButton.disabled = false;
+  }
+});
+document.getElementById("chat-refresh").addEventListener("click", loadChatMessages);
+loadChatMessages();
+
 
 function showMessage() {
   document.getElementById("message").innerHTML =
