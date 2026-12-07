@@ -564,14 +564,14 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 
 <!-- ORIGINAL PLAYABLE ESCAPE GAME -->
 <section id="games">
-  <h2>🎮 Midnight House Escape</h2>
-  <p class="intro">A spooky little escape challenge! Explore the house, find three keys, solve the code, and get out before the caretaker catches you. No downloads needed.</p>
+  <h2>🎮 Granny-Style Escape</h2>
+  <p class="intro">A fan-made Granny-style mini game! Explore the creepy house, collect three keys, and escape while Granny patrols. This is an original browser game, not the official Granny game.</p>
   <div class="escape-game-wrap">
-    <h3>🏚️ The Old House</h3>
-    <p>Find the three keys hidden around the house. Then unlock the front door!</p>
+    <h3>🏚️ Granny's House</h3>
+    <p>Find three keys and escape through the front door. Granny is getting closer with every move!</p>
     <div class="escape-hud">
       <span id="escape-keys">🗝️ Keys: 0/3</span>
-      <span id="escape-turns">👣 Moves: 0</span>
+      <span id="escape-turns">👣 Moves: 0</span><span id="escape-granny">👵 Granny: Patrolling</span>
     </div>
     <div class="escape-room" aria-live="polite">
       <div class="escape-room-icon" id="escape-icon">🚪</div>
@@ -584,9 +584,10 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
       <button type="button" onclick="escapeMove('east')">➡️ Living Room</button>
       <button type="button" onclick="escapeMove('south')">⬇️ Front Door</button>
       <button type="button" onclick="escapeSearch()">🔎 Search room</button>
+      <button type="button" onclick="escapeHide()">🤫 Hide</button>
       <button type="button" onclick="escapeRestart()">↻ Restart</button>
     </div>
-    <p class="escape-log" id="escape-log">Tip: Move between rooms and search each one. Watch out for the caretaker!</p>
+    <p class="escape-log" id="escape-log">Tip: Search every room. Hide when Granny gets close!</p>
   </div>
 </section>
 
@@ -791,7 +792,7 @@ const escapeRooms = {
   study: {name:"Study",icon:"📚",desc:"Books and papers are scattered across the desk.",south:"living",west:"landing"},
   bedroom: {name:"Bedroom",icon:"🛏️",desc:"The old bedroom is silent. Check around carefully.",east:"landing"}
 };
-let escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0};
+let escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0,grannyAlert:false};
 const escapeKeyRooms = ["kitchen","bathroom","bedroom"];
 function escapeRender(message) {
   const room = escapeRooms[escapeState.room];
@@ -800,6 +801,7 @@ function escapeRender(message) {
   document.getElementById("escape-room-desc").textContent = room.desc;
   document.getElementById("escape-keys").textContent = "🗝️ Keys: " + escapeState.keys.length + "/3";
   document.getElementById("escape-turns").textContent = "👣 Moves: " + escapeState.moves;
+  document.getElementById("escape-granny").textContent = "👵 Granny: " + (escapeState.grannyAlert ? "VERY CLOSE!" : "Patrolling");
   if (message) document.getElementById("escape-log").textContent = message;
 }
 function escapeMove(direction) {
@@ -819,11 +821,24 @@ function escapeMove(direction) {
   escapeState.room = next;
   escapeState.moves++;
   escapeState.caretaker++;
-  if (escapeState.caretaker % 5 === 0) {
-    escapeRender("😨 You hear the caretaker walking nearby! Stay quiet and keep exploring.");
-  } else {
-    escapeRender("You entered the " + escapeRooms[next].name + ". Search the room for useful items.");
+  if (escapeState.caretaker % 6 === 0) {
+    escapeState.over = true;
+    escapeRender("👵 GRANNY CAUGHT YOU! Game over — press Restart to try again.");
+    return;
   }
+  escapeState.grannyAlert = escapeState.caretaker % 3 === 0;
+  if (escapeState.grannyAlert) {
+    escapeRender("😱 You hear Granny's footsteps right outside! Hide or move quickly!");
+  } else {
+    escapeRender("You entered the " + escapeRooms[next].name + ". Granny is somewhere in the house...");
+  }
+}
+function escapeHide() {
+  if (escapeState.over) return;
+  escapeState.moves++;
+  escapeState.caretaker = Math.max(0, escapeState.caretaker - 2);
+  escapeState.grannyAlert = false;
+  escapeRender("🤫 You hid quietly. Granny walked past without noticing you. Keep searching!");
 }
 function escapeSearch() {
   if (escapeState.over) return;
@@ -849,7 +864,7 @@ function escapeSearch() {
   }
 }
 function escapeRestart() {
-  escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0,codeFound:false};
+  escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0,grannyAlert:false,codeFound:false};
   escapeRender("New game started! Find the three keys and escape through the front door.");
 }
 
