@@ -197,6 +197,39 @@ footer a:hover {
     min-height: 450px;
   }
 }
+
+/* Optional night-purple theme */
+body.night-purple {
+  background: #100b1d;
+  color: #eee6ff;
+}
+body.night-purple header { background: #32145c; }
+body.night-purple nav a:hover { color: #e2c6ff; }
+body.night-purple section { background-color: #171027; }
+body.night-purple section h2,
+body.night-purple .card h3,
+body.night-purple #message { color: #d8b4fe; }
+body.night-purple .red-section { background: #24113f; color: #f3eaff; }
+body.night-purple .red-section h2 { color: #e9c9ff; }
+body.night-purple .food { background: #1d1530; }
+body.night-purple .card { background: #2a2040; color: #f3eaff; }
+body.night-purple footer { background: #0b0714; }
+body.night-purple footer h2 { color: #e9c9ff; }
+body.night-purple footer a { color: #d8b4fe; }
+body.night-purple .btn {
+  background: #c084fc;
+  color: #1b1030;
+}
+body.night-purple .btn:hover { background: #e9d5ff; }
+#theme-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 16px #0005;
+}
+
 </style>
 </head>
 
@@ -384,6 +417,11 @@ footer a:hover {
   <div id="message"></div>
 </section>
 
+<!-- NIGHT THEME CONTROL -->
+<button id="theme-toggle" class="btn" type="button" onclick="toggleNightTheme()" aria-pressed="false">
+  🌙 Night Purple Theme
+</button>
+
 <!-- FOOTER -->
 <footer>
   <h2>🇨🇳 Discover China</h2>
@@ -446,6 +484,13 @@ function setupChinaMusicPlayer() {
       }
     }
   });
+}
+
+function toggleNightTheme() {
+  const enabled = document.body.classList.toggle("night-purple");
+  const button = document.getElementById("theme-toggle");
+  button.textContent = enabled ? "☀️ Original Theme" : "🌙 Night Purple Theme";
+  button.setAttribute("aria-pressed", String(enabled));
 }
 
 function showMessage() {
