@@ -436,6 +436,16 @@ body.night-purple #theme-toggle {
 .roblox-jump:active { transform:scale(.94); background:#fff4c7; }
 @media (pointer:coarse), (max-width:700px) { .roblox-touch-controls { display:block; } .escape-controls .move-pad { display:none; } .escape-help { font-size:12px; } }
 .escape-log { min-height:28px; margin-top:13px; color:#f4d9a6; line-height:1.5; }
+.escape-game-wrap { position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 0%,#302039 0%,#100e18 62%); border:1px solid #c29a59; }
+.escape-game-wrap:before { content:""; position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg,#7d2035,#f5d58a,#7d2035); }
+.escape-game-wrap h3 { letter-spacing:1px; text-shadow:0 2px 14px #e2a85b55; }
+.escape-hud span { background:#251b2b; border:1px solid #72516c; border-radius:12px; padding:9px 13px; box-shadow:inset 0 0 14px #0005; }
+.escape-controls button { transition:transform .16s,filter .16s; box-shadow:0 4px 12px #0006; }
+.escape-controls button:active { transform:translateY(2px) scale(.97); }
+#escape3d { border:1px solid #75556f; box-shadow:inset 0 0 35px #000,0 8px 24px #0008; }
+.escape-log { background:#211927; border:1px solid #63465f; border-radius:12px; padding:10px 13px; }
+.escape-game-wrap .game-tagline { color:#d9c4e5; font-size:14px; margin:4px 0 10px; }
+@media(max-width:600px) { .escape-hud span { font-size:12px; padding:7px 9px; } .roblox-joystick { width:112px;height:112px; } .roblox-jump { width:76px;height:76px; } }
 .escape-help { color:#d8c8e8; font-size:14px; margin-top:9px; }
 body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 @media(max-width:600px) { #escape3d { height:62vh; min-height:300px; } .escape-game-wrap { padding:12px; } }
@@ -584,7 +594,7 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
   <p class="intro">A fan-made 3D Granny escape game. Explore the house, collect three glowing keys, avoid Granny, and find the exit.</p>
   <div class="escape-game-wrap">
     <h3>🏚️ Granny's House</h3>
-    <p>Find all 3 keys and reach the front exit. Granny is roaming the house — keep moving!</p>
+    <p class="game-tagline">🔑 Find 3 keys • 🚪 Unlock the exit • 👵 Stay out of Granny's way</p>
     <div class="escape-hud"><span id="escape-keys">🗝️ Keys: 0/3</span><span id="escape-status">👵 Granny: roaming</span><span id="escape-time">⏱️ 0:00</span></div>
     <div class="escape-stage">
       <canvas id="escape3d" tabindex="0" aria-label="3D first-person escape game. Use the on-screen joystick to move and jump button to jump."></canvas>
@@ -598,7 +608,7 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
       <button type="button" id="escape-hide">🫣 Hide</button>
       <button type="button" id="escape-restart">↻ Restart</button>
     </div>
-    <p class="escape-log" id="escape-log" aria-live="polite">Click inside the 3D scene to begin. Find the glowing keys!</p>
+    <p class="escape-log" id="escape-log" aria-live="polite">🔦 Find the glowing keys. Use the joystick to move, drag the scene to look, and tap JUMP!</p>
   </div>
 </section>
 
@@ -813,6 +823,33 @@ function escapeWall(x,z,w,d,h=3.5) {
 function escapeLamp(x,y,z,color,intensity=1.2) {
   const light = new THREE.PointLight(color,intensity,9); light.position.set(x,y,z); escapeScene.add(light);
 }
+function escapeDecorateHouse() {
+  const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+  const wood=mat(0x49302a),darkWood=mat(0x241a20),gold=mat(0xb68b4e,.45),wallArt=mat(0x9b7654);
+  function box(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);escapeScene.add(o);return o;}
+  function rug(x,z,color){const edge=new THREE.Mesh(new THREE.PlaneGeometry(3.25,2.25),mat(0xb68b4e,.5));edge.rotation.x=-Math.PI/2;edge.position.set(x,.018,z);escapeScene.add(edge);const r=new THREE.Mesh(new THREE.PlaneGeometry(3.1,2.1),mat(color));r.rotation.x=-Math.PI/2;r.position.set(x,.025,z);escapeScene.add(r);}
+  rug(-8,-8,0x542c3b);rug(8,-8,0x30334b);rug(-8,8,0x4c3a2b);rug(8,8,0x3a3049);
+  [[-9,-3],[9,-3],[-9,3],[9,3]].forEach(([x,z])=>{
+    box(1.5,.18,.8,x,.72,z,wood);box(1.35,.7,.68,x,.27,z,darkWood);
+    for(const dx of [-.58,.58])for(const dz of [-.25,.25])box(.12,.55,.12,x+dx,.28,z+dz,wood);
+    const vase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.42,12),wallArt);vase.position.set(x,.98,z);escapeScene.add(vase);
+  });
+  [[-8,-10,0x63384a],[8,-10,0x3d425d],[-8,10,0x594331],[8,10,0x493b5e]].forEach(([x,z,c])=>{
+    box(2.5,.35,1.05,x,.38,z,mat(c));box(2.5,.75,.22,x,.78,z-.42,mat(c));
+    for(const dx of [-1,1])box(.22,.55,1.05,x+dx*1.12,.55,z,wood);
+  });
+  [[-11,-6],[11,-6],[-11,6],[11,6]].forEach(([x,z])=>{
+    box(.08,1.25,1.0,x,2.15,z,darkWood);
+    box(.1,1.05,.8,x+(x<0?.06:-.06),2.15,z,wallArt);
+    box(.12,.08,1.05,x,2.82,z,gold);
+  });
+  for(const z of [-8,0,8])box(23,.12,.18,0,3.35,z,darkWood);
+  box(.08,.65,.08,0,2.95,0,gold);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),new THREE.MeshStandardMaterial({color:0xffd58b,emissive:0xff9d3d,emissiveIntensity:.8}));
+  lamp.position.set(0,2.55,0);escapeScene.add(lamp);escapeLamp(0,2.6,0,0xffb45c,2.2);
+  box(1.8,.42,.12,0,3.05,10.9,mat(0x1d563b));
+  const signGlow=new THREE.PointLight(0x62ff9b,1.2,5);signGlow.position.set(0,2.8,10);escapeScene.add(signGlow);
+}
 function escapeMakeKey(x,z) {
   const group = new THREE.Group();
   const gold = new THREE.MeshStandardMaterial({color:0xffd34e,metalness:.75,roughness:.22,emissive:0x8a5a00,emissiveIntensity:.8});
@@ -840,7 +877,7 @@ function escapeInit3D() {
   escapeCamera = new THREE.PerspectiveCamera(75,escapeCanvas.clientWidth/escapeCanvas.clientHeight,.1,60);
   escapeCamera.position.set(0,1.65,9); escapeYaw=0; escapePitch=0;
   escapeRenderer = new THREE.WebGLRenderer({canvas:escapeCanvas,antialias:true}); escapeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); escapeRenderer.setSize(escapeCanvas.clientWidth,escapeCanvas.clientHeight,false); escapeRenderer.shadowMap.enabled=true;
-  escapeScene.add(new THREE.HemisphereLight(0xb6a2d5,0x211722,1.25));
+  escapeScene.add(new THREE.HemisphereLight(0xb6a2d5,0x211722,1.05));
   const moonLight=new THREE.DirectionalLight(0xc6b8ff,1.1); moonLight.position.set(-5,9,6); escapeScene.add(moonLight);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x29232d,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=0;escapeScene.add(floor);
   const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x17121d,side:THREE.DoubleSide}));ceiling.rotation.x=Math.PI/2;ceiling.position.y=3.6;escapeScene.add(ceiling);
@@ -852,7 +889,7 @@ function escapeInit3D() {
   // A visible exit door at the far end of the entrance hall.
   const door=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.8,.18),new THREE.MeshStandardMaterial({color:0x542b22,roughness:.8}));door.position.set(0,1.4,11.65);escapeScene.add(door);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshStandardMaterial({color:0xffd56b,metalness:.8}));knob.position.set(.72,1.25,11.52);escapeScene.add(knob);
-  escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);
+  escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);\n  escapeDecorateHouse();
   escapeGranny=escapeBuildGranny(); escapeClock=new THREE.Clock(); escapeStart=Date.now(); escapeRunning=true;
   escapeAnimate();
 }
@@ -897,7 +934,7 @@ function escapeAnimate() {
   if (Date.now()>escapeHideUntil) {
     const dx=escapeCamera.position.x-escapeGranny.position.x,dz=escapeCamera.position.z-escapeGranny.position.z;
     const dist=Math.hypot(dx,dz);
-    if (dist>1.25) {const speed=dist<4?1.55:1.05;escapeGranny.position.x+=dx/dist*speed*dt;escapeGranny.position.z+=dz/dist*speed*dt;escapeGranny.rotation.y=Math.atan2(dx,dz);}
+    if (dist>1.25) {const speed=dist<4?1.8:1.15;const gx=escapeGranny.position.x+dx/dist*speed*dt,gz=escapeGranny.position.z+dz/dist*speed*dt;if(!escapeBlocked(gx,escapeGranny.position.z))escapeGranny.position.x=gx;if(!escapeBlocked(escapeGranny.position.x,gz))escapeGranny.position.z=gz;escapeGranny.rotation.y=Math.atan2(dx,dz);}
     if (dist<1.15) {escapeEnd(false);}
   }
   if (escapeCollected===3 && escapeCamera.position.z>10.4 && Math.abs(escapeCamera.position.x)<1.35) escapeEnd(true);
@@ -910,7 +947,7 @@ function escapeRestart3D() {
   escapeKeys3D.forEach(k=>escapeScene.remove(k));escapeKeys3D=[];
   if (escapeGranny) escapeScene.remove(escapeGranny);
   escapeCollected=0;escapeWon=false;escapeLost=false;escapeHeld={};escapeJoystick={x:0,y:0};escapeJumpUntil=0;escapeHideUntil=0;escapeCamera.position.set(0,1.65,9);escapeYaw=0;escapePitch=0;
-  escapeMakeKey(-8,-7);escapeMakeKey(8,7);escapeMakeKey(-8,7);escapeGranny=escapeBuildGranny();escapeStart=Date.now();escapeClock.start();escapeRunning=true;escapeHud();escapeText("New game! Find all three glowing keys and reach the front exit.");
+  escapeMakeKey(-8,-7);escapeMakeKey(8,7);escapeMakeKey(-8,7);escapeGranny=escapeBuildGranny();escapeStart=Date.now();escapeClock.start();escapeRunning=true;escapeHud();escapeText("🔦 The house is waiting... Find all 3 keys, then escape through the green exit sign!");
 }
 function escapeHide3D() {
   if (!escapeRunning) return;
