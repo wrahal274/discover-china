@@ -208,6 +208,40 @@ body.night-purple {
   background-attachment: fixed;
   color: #f3eaff;
 }
+body.night-purple {
+  background-size: 180% 180%;
+  animation: dreamy-background-drift 28s ease-in-out infinite alternate;
+}
+@keyframes dreamy-background-drift {
+  0% { background-position: 0% 20%; }
+  50% { background-position: 100% 70%; }
+  100% { background-position: 25% 100%; }
+}
+.dreamy-scene { display: none; }
+body.night-purple .dreamy-scene {
+  display: block; position: fixed; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+}
+.dreamy-moon {
+  position: absolute; top: 9vh; right: 9vw;
+  font-size: clamp(58px, 9vw, 112px); line-height: 1;
+  filter: drop-shadow(0 0 18px #f7e7ff) drop-shadow(0 0 42px #c4a0ff);
+  animation: moon-float 8s ease-in-out infinite;
+}
+.dreamy-mushrooms {
+  position: absolute; left: 4vw; bottom: 4vh;
+  font-size: clamp(32px, 5vw, 58px); letter-spacing: 10px;
+  filter: drop-shadow(0 0 13px #d8b4fe88);
+  animation: mushroom-sway 6s ease-in-out infinite alternate;
+}
+@keyframes moon-float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+@keyframes mushroom-sway {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-9px) rotate(3deg); }
+}
 body.night-purple::before {
   content: "";
   position: fixed;
@@ -316,6 +350,11 @@ body.night-purple #theme-toggle {
 </head>
 
 <body>
+
+<div class="dreamy-scene" aria-hidden="true">
+  <div class="dreamy-moon">🌙</div>
+  <div class="dreamy-mushrooms">🍄 🍄 🍄</div>
+</div>
 
 <!-- NAVIGATION -->
 <header>
