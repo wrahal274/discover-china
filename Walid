@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Discover China | By Walid</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #fff8ed;
+  color: #3b1010;
+}
+
+header {
+  background: #a80000;
+  color: white;
+  padding: 20px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 10px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: #ffd700;
+}
+
+.hero {
+  min-height: 580px;
+  background:
+    linear-gradient(#0008, #0008),
+    url("https://images.unsplash.com/photo-1537531383496-f4749b8032cf?w=1600")
+    center/cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  padding: 30px;
+}
+
+.hero h1 {
+  font-size: clamp(40px, 7vw, 75px);
+  margin-bottom: 18px;
+}
+
+.hero p {
+  font-size: 20px;
+  margin-bottom: 28px;
+}
+
+.btn {
+  display: inline-block;
+  background: #ffd700;
+  color: #720000;
+  padding: 14px 28px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: white;
+}
+
+section {
+  padding: 65px 8%;
+  text-align: center;
+}
+
+section h2 {
+  font-size: 36px;
+  color: #a80000;
+  margin-bottom: 20px;
+}
+
+.intro {
+  max-width: 750px;
+  margin: auto;
+  line-height: 1.8;
+  font-size: 17px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 25px;
+  margin-top: 35px;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px #0002;
+  transition: transform .3s;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}
+
+.card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.card h3 {
+  color: #a80000;
+  margin: 18px;
+  font-size: 23px;
+}
+
+.card p {
+  padding: 0 18px 22px;
+  line-height: 1.6;
+}
+
+.red-section {
+  background: #a80000;
+  color: white;
+}
+
+.red-section h2 {
+  color: #ffd700;
+}
+
+.food {
+  background: #fff0d5;
+}
+
+footer {
+  background: #3b1010;
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+  line-height: 2;
+}
+
+footer a {
+  color: #ffd700;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}
+
+#message {
+  margin-top: 20px;
+  font-size: 21px;
+  font-weight: bold;
+  color: #a80000;
+}
+
+@media(max-width: 600px) {
+  header {
+    justify-content: center;
+    gap: 15px;
+  }
+
+  nav {
+    text-align: center;
+  }
+
+  .hero {
+    min-height: 450px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header>
+  <div class="logo">🇨🇳 Discover China</div>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#cities">Cities</a>
+    <a href="#culture">Culture</a>
+    <a href="#food">Food</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <h1>Welcome to China 🇨🇳</h1>
+  <p>Discover the beauty, history and magic of China.</p>
+  <a href="#cities" class="btn">Explore China</a>
+</div>
+
+<!-- INTRODUCTION -->
+<section>
+  <h2>中国 · China</h2>
+
+  <p class="intro">
+    China is a country full of amazing history, beautiful
+    landscapes, traditional culture and incredible modern cities.
+    Discover famous landmarks, delicious food and wonderful traditions.
+  </p>
+</section>
+
+<!-- CITIES -->
+<section id="cities">
+  <h2>Famous Chinese Cities 🌃</h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <img
+        src="https://images.unsplash.com/photo-1548919973-5cef591cdbc9?w=700"
+        alt="Shanghai city"
+      >
+      <h3>Shanghai 🌃</h3>
+      <p>
+        A modern city famous for the Bund, skyscrapers
+        and beautiful night lights.
+      </p>
+    </div>
+
+    <div class="card">
+      <img
+        src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=700"
+        alt="Beijing"
+      >
+      <h3>Beijing 🏯</h3>
+      <p>
+        Discover ancient palaces, historic streets
+        and the Great Wall.
+      </p>
+    </div>
+
+    <div class="card">
+      <img
+        src="https://images.unsplash.com/photo-1529921879218-f99546d03a3b?w=700"
+        alt="Chinese landscape"
+      >
+      <h3>Guilin ⛰️</h3>
+      <p>
+        Famous for beautiful mountains, rivers
+        and natural scenery.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- CULTURE -->
+<section class="red-section" id="culture">
+  <h2>Chinese Culture 🏮</h2>
+
+  <p class="intro">
+    Chinese culture has thousands of years of history.
+    It includes traditional festivals, calligraphy,
+    lanterns, tea ceremonies and beautiful architecture.
+  </p>
+</section>
+
+<!-- FOOD -->
+<section class="food" id="food">
+  <h2>Chinese Food 🥢</h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <img
+        src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700"
+        alt="Dumplings"
+      >
+      <h3>Dumplings</h3>
+      <p>
+        A popular Chinese dish with many delicious fillings.
+      </p>
+    </div>
+
+    <div class="card">
+      <img
+        src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700"
+        alt="Noodles"
+      >
+      <h3>Noodles</h3>
+      <p>
+        Traditional noodles enjoyed across China.
+      </p>
+    </div>
+
+    <div class="card">
+      <img
+        src="https://images.unsplash.com/photo-1546173159-315724a31696?w=700"
+        alt="Chinese tea"
+      >
+      <h3>Chinese Tea 🍵</h3>
+      <p>
+        Tea is an important part of Chinese culture.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- CHINESE GREETING -->
+<section>
+  <h2>Say Hello in Chinese! 🐼</h2>
+
+  <p class="intro">
+    你好 (Nǐ hǎo) means Hello!
+  </p>
+
+  <br>
+
+  <button class="btn" onclick="showMessage()">
+    Click for a Chinese greeting
+  </button>
+
+  <div id="message"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <h2 style="color: #ffd700;">🇨🇳 Discover China</h2>
+
+  <p>中国之美 · The Beauty of China</p>
+
+  <p>Created by Walid ❤️</p>
+
+  <p>
+    <a
+      href="https://youtube.com/@smartkids1155?si=wSvtnR3tjyEjmlPP"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      ▶ SMART KIDS
+    </a>
+  </p>
+
+  <p>© 2026 Walid. All rights reserved.</p>
+</footer>
+
+<script>
+function showMessage() {
+  document.getElementById("message").innerHTML =
+    "你好！欢迎来到中国！ 🐼🇨🇳";
+}
+</script>
+
+</body>
+</html>
