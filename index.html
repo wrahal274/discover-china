@@ -594,15 +594,10 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
       </div>
     </div>
     <div class="escape-controls">
-      <button class="move-pad" data-move="forward" aria-label="Move forward">⬆️</button>
-      <button class="move-pad" data-move="left" aria-label="Move left">⬅️</button>
-      <button class="move-pad" data-move="back" aria-label="Move backward">⬇️</button>
-      <button class="move-pad" data-move="right" aria-label="Move right">➡️</button>
       <button type="button" id="escape-fullscreen">⛶ Full Screen</button>
       <button type="button" id="escape-hide">🫣 Hide</button>
       <button type="button" id="escape-restart">↻ Restart</button>
     </div>
-    <p class="escape-help">Computer: click the scene, move with WASD/arrow keys, and look around with your mouse. Press Esc to release the mouse. Tablet/mobile: use the Roblox-style joystick to move, tap JUMP, and drag the scene to look around.</p>
     <p class="escape-log" id="escape-log" aria-live="polite">Click inside the 3D scene to begin. Find the glowing keys!</p>
   </div>
 </section>
@@ -852,7 +847,6 @@ function escapeInit3D() {
   escapeWall(0,-12,24,.5);escapeWall(0,12,24,.5);escapeWall(-12,0,.5,24);escapeWall(12,0,.5,24);
   // Interior partitions leave door-sized gaps between the rooms.
   escapeWall(-5,0,.35,8);escapeWall(5,0,.35,8);escapeWall(0,-4,8,.35);escapeWall(0,4,8,.35);
-  escapeWall(-8,-6,4,.3);escapeWall(8,6,4,.3);
   // Doors and warm, flickering-looking lamps.
   for (const p of [[-8,-8],[8,-8],[-8,8],[8,8],[0,0]]) { const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffc56a}));lamp.position.set(p[0],3.1,p[1]);escapeScene.add(lamp);escapeLamp(p[0],3,p[1],0xffa94d,1.1); }
   // A visible exit door at the far end of the entrance hall.
@@ -896,7 +890,8 @@ function escapeAnimate() {
   escapeCamera.position.y = 1.65 + (jumping ? Math.sin(Math.max(0,Math.min(1,jumpProgress))*Math.PI)*.85 : 0);
   escapeCamera.rotation.order="YXZ"; escapeCamera.rotation.y=escapeYaw; escapeCamera.rotation.x=escapePitch;
   escapeKeys3D.forEach((key,i)=>{ if (!key.visible) return; key.rotation.y+=dt*1.5;key.position.y=.12+Math.sin(Date.now()*.003+i)*.12;
-    if (escapeCamera.position.distanceTo(key.position)<1.35) {key.visible=false;escapeCollected++;escapeHud();escapeText("✨ You picked up a glowing key! " + escapeCollected + " of 3 collected.");}
+    const keyDistance=Math.hypot(escapeCamera.position.x-key.position.x,escapeCamera.position.z-key.position.z);
+    if (keyDistance<1.65) {key.visible=false;escapeCollected++;escapeHud();escapeText("✨ You picked up a glowing key! " + escapeCollected + " of 3 collected.");}
   });
   // Granny slowly follows the player through the house.
   if (Date.now()>escapeHideUntil) {
