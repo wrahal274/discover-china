@@ -199,6 +199,60 @@ footer a:hover {
 }
 
 
+
+/* Vertical Discover China scroll feed */
+#feed .scroll-feed {
+  max-width: 850px;
+  max-height: 620px;
+  margin: 30px auto 0;
+  padding: 8px 12px 8px 8px;
+  overflow-y: auto;
+  display: grid;
+  gap: 22px;
+  scroll-snap-type: y proximity;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b78aff #241638;
+}
+.feed-post {
+  display: grid;
+  grid-template-columns: minmax(180px, 42%) 1fr;
+  overflow: hidden;
+  text-align: left;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 7px 22px #0002;
+  scroll-snap-align: start;
+}
+.feed-post img {
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  object-fit: cover;
+}
+.feed-post-content {
+  padding: 22px;
+  align-self: center;
+}
+.feed-post h3 {
+  color: #a80000;
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+.feed-post p { line-height: 1.7; }
+body.night-purple .feed-post {
+  background: linear-gradient(145deg, #302148, #211832);
+  color: #f6edff;
+  border: 1px solid #d8b4fe44;
+  box-shadow: 0 10px 30px #05020d66, 0 0 18px #b78aff22;
+}
+body.night-purple .feed-post h3 { color: #e7caff; }
+@media(max-width: 600px) {
+  .feed-post { grid-template-columns: 1fr; }
+  .feed-post img { height: 190px; min-height: 190px; }
+  .feed-post-content { padding: 18px; }
+}
+
 /* Dreamy night atmosphere */
 body.night-purple {
   background:
@@ -227,12 +281,6 @@ body.night-purple .dreamy-scene {
   font-size: clamp(58px, 9vw, 112px); line-height: 1;
   filter: drop-shadow(0 0 18px #f7e7ff) drop-shadow(0 0 42px #c4a0ff);
   animation: moon-float 8s ease-in-out infinite;
-}
-.dreamy-mushrooms {
-  position: absolute; left: 4vw; bottom: 4vh;
-  font-size: clamp(32px, 5vw, 58px); letter-spacing: 10px;
-  filter: drop-shadow(0 0 13px #d8b4fe88);
-  animation: mushroom-sway 6s ease-in-out infinite alternate;
 }
 @keyframes moon-float {
   0%, 100% { transform: translateY(0) rotate(-5deg); }
@@ -353,7 +401,6 @@ body.night-purple #theme-toggle {
 
 <div class="dreamy-scene" aria-hidden="true">
   <div class="dreamy-moon">🌙</div>
-  <div class="dreamy-mushrooms">🍄 🍄 🍄</div>
 </div>
 
 <!-- NAVIGATION -->
@@ -363,6 +410,7 @@ body.night-purple #theme-toggle {
   <nav>
     <a href="#home">Home</a>
     <a href="#cities">Cities</a>
+    <a href="#feed">Feed</a>
     <a href="#culture">Culture</a>
     <a href="#food">Food</a>
     <a href="#sleep-music">Sleep Music</a>
@@ -429,6 +477,43 @@ body.night-purple #theme-toggle {
       </p>
     </div>
 
+  </div>
+</section>
+
+
+<!-- SCROLL FEED -->
+<section id="feed">
+  <h2>Discover China Feed 📜</h2>
+  <p class="intro">Scroll through little moments of China's beautiful cities, traditions and food.</p>
+  <div class="scroll-feed" aria-label="Scrollable Discover China posts">
+    <article class="feed-post">
+      <img src="https://images.unsplash.com/photo-1548919973-5cef591cdbc9?w=900" alt="Shanghai skyline">
+      <div class="feed-post-content">
+        <h3>Shanghai After Dark 🌃</h3>
+        <p>Bright city lights, the Bund and a skyline that makes every evening feel magical.</p>
+      </div>
+    </article>
+    <article class="feed-post">
+      <img src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=900" alt="Traditional Chinese architecture">
+      <div class="feed-post-content">
+        <h3>Ancient Chinese Beauty 🏯</h3>
+        <p>Discover historic architecture, peaceful courtyards and stories from China's past.</p>
+      </div>
+    </article>
+    <article class="feed-post">
+      <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=900" alt="Chinese dumplings">
+      <div class="feed-post-content">
+        <h3>A Taste of China 🥢</h3>
+        <p>From dumplings to noodles, explore some of the delicious foods enjoyed across China.</p>
+      </div>
+    </article>
+    <article class="feed-post">
+      <img src="https://images.unsplash.com/photo-1546173159-315724a31696?w=900" alt="Tea">
+      <div class="feed-post-content">
+        <h3>Tea Time 🍵</h3>
+        <p>Slow down and enjoy the calm, comforting tradition of Chinese tea.</p>
+      </div>
+    </article>
   </div>
 </section>
 
