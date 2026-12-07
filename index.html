@@ -427,7 +427,7 @@ body.night-purple #theme-toggle {
 .escape-controls { display:flex; justify-content:center; align-items:center; gap:9px; flex-wrap:wrap; margin-top:14px; }
 .escape-controls button { border:0; border-radius:22px; padding:11px 17px; font-weight:bold; background:#e7c5ff; color:#281536; cursor:pointer; }
 .escape-controls button:hover { background:#fff; }
-.escape-controls .move-pad { min-width:54px; min-height:48px; font-size:19px; touch-action:none; }
+.escape-controls .move-pad, .escape-controls [data-move], [data-move] { display:none !important; }
 /* Roblox-inspired touch controls: thumbstick left, jump right */
 .roblox-touch-controls { display:none; position:absolute; inset:0; z-index:5; pointer-events:none; }
 .roblox-joystick { position:absolute; left:18px; bottom:18px; width:124px; height:124px; border-radius:50%; border:3px solid #ffffff88; background:#17132688; box-shadow:inset 0 0 18px #0008,0 3px 15px #0008; pointer-events:auto; touch-action:none; }
@@ -580,10 +580,10 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 
 <!-- ORIGINAL 3D FIRST-PERSON ESCAPE GAME -->
 <section id="games">
-  <h2>🎮 Granny-Style 3D Escape</h2>
-  <p class="intro">A fan-made 3D browser escape game. Explore the house in first person, collect three glowing keys, avoid Granny, and find the exit. This is an original mini-game, not the official Granny game.</p>
+  <h2>🎮 Granny</h2>
+  <p class="intro">A fan-made 3D Granny escape game. Explore the house, collect three glowing keys, avoid Granny, and find the exit.</p>
   <div class="escape-game-wrap">
-    <h3>🏚️ The Haunted House</h3>
+    <h3>🏚️ Granny\u2019s House</h3>
     <p>Find all 3 keys and reach the front exit. Granny is roaming the house — keep moving!</p>
     <div class="escape-hud"><span id="escape-keys">🗝️ Keys: 0/3</span><span id="escape-status">👵 Granny: roaming</span><span id="escape-time">⏱️ 0:00</span></div>
     <div class="escape-stage">
