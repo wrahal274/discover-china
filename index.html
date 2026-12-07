@@ -417,20 +417,21 @@ body.night-purple #theme-toggle {
 }
 
 
-/* Midnight House Escape mini-game */
-.escape-game-wrap { max-width: 760px; margin: 28px auto 0; background: #17121d; color: #f7efff; border: 1px solid #8d6a9f; border-radius: 20px; padding: 22px; box-shadow: 0 12px 35px #0005; }
-.escape-game-wrap h3 { color: #f2d8ff; font-size: 25px; margin-bottom: 8px; }
-.escape-hud { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin: 16px 0; color:#f5d6a5; font-weight:bold; }
-.escape-room { min-height: 210px; padding: 22px; border-radius: 14px; background: radial-gradient(circle at 50% 15%, #55405e, #211a2b 65%, #100d17); border: 1px solid #9c7ca7; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:12px; }
-.escape-room-icon { font-size: 58px; }
-.escape-room-name { font-size: 22px; font-weight:bold; color:#ffe5b4; }
-.escape-room-desc { line-height:1.5; max-width:520px; }
-.escape-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
-.escape-actions button { border:0; border-radius:22px; padding:11px 17px; font-weight:bold; background:#e7c5ff; color:#281536; cursor:pointer; }
-.escape-actions button:disabled { opacity:.4; cursor:not-allowed; }
-.escape-actions button:hover:not(:disabled) { background:#fff; }
-.escape-log { min-height:48px; margin-top:14px; color:#f4d9a6; line-height:1.5; }
+/* 3D first-person house escape game */
+.escape-game-wrap { max-width: 980px; margin: 28px auto 0; background:#100e18; color:#f7efff; border:1px solid #8d6a9f; border-radius:20px; padding:18px; box-shadow:0 12px 35px #0005; }
+.escape-game-wrap h3 { color:#f2d8ff; font-size:25px; margin-bottom:8px; }
+.escape-game-wrap p { line-height:1.55; }
+.escape-hud { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:14px 0; color:#f5d6a5; font-weight:bold; }
+#escape3d { width:100%; height: min(62vw, 560px); min-height:320px; display:block; border-radius:14px; background:#080810; outline:none; touch-action:none; }
+.escape-controls { display:flex; justify-content:center; align-items:center; gap:9px; flex-wrap:wrap; margin-top:14px; }
+.escape-controls button { border:0; border-radius:22px; padding:11px 17px; font-weight:bold; background:#e7c5ff; color:#281536; cursor:pointer; }
+.escape-controls button:hover { background:#fff; }
+.escape-controls .move-pad { min-width:54px; min-height:48px; font-size:19px; touch-action:none; }
+.escape-log { min-height:28px; margin-top:13px; color:#f4d9a6; line-height:1.5; }
+.escape-help { color:#d8c8e8; font-size:14px; margin-top:9px; }
 body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
+@media(max-width:600px) { #escape3d { height:62vh; min-height:300px; } .escape-game-wrap { padding:12px; } }
+
 
 </style>
 </head>
@@ -562,34 +563,28 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 </section>
 
 
-<!-- ORIGINAL PLAYABLE ESCAPE GAME -->
+<!-- ORIGINAL 3D FIRST-PERSON ESCAPE GAME -->
 <section id="games">
-  <h2>🎮 Granny-Style Escape</h2>
-  <p class="intro">A fan-made Granny-style mini game! Explore the creepy house, collect three keys, and escape while Granny patrols. This is an original browser game, not the official Granny game.</p>
+  <h2>🎮 Granny-Style 3D Escape</h2>
+  <p class="intro">A fan-made 3D browser escape game. Explore the house in first person, collect three glowing keys, avoid Granny, and find the exit. This is an original mini-game, not the official Granny game.</p>
   <div class="escape-game-wrap">
-    <h3>🏚️ Granny's House</h3>
-    <p>Find three keys and escape through the front door. Granny is getting closer with every move!</p>
-    <div class="escape-hud">
-      <span id="escape-keys">🗝️ Keys: 0/3</span>
-      <span id="escape-turns">👣 Moves: 0</span><span id="escape-granny">👵 Granny: Patrolling</span>
+    <h3>🏚️ The Haunted House</h3>
+    <p>Find all 3 keys and reach the front exit. Granny is roaming the house — keep moving!</p>
+    <div class="escape-hud"><span id="escape-keys">🗝️ Keys: 0/3</span><span id="escape-status">👵 Granny: roaming</span><span id="escape-time">⏱️ 0:00</span></div>
+    <canvas id="escape3d" tabindex="0" aria-label="3D first-person escape game. Click to play and use WASD or arrow keys to move."></canvas>
+    <div class="escape-controls">
+      <button class="move-pad" data-move="forward" aria-label="Move forward">⬆️</button>
+      <button class="move-pad" data-move="left" aria-label="Move left">⬅️</button>
+      <button class="move-pad" data-move="back" aria-label="Move backward">⬇️</button>
+      <button class="move-pad" data-move="right" aria-label="Move right">➡️</button>
+      <button type="button" id="escape-hide">🫣 Hide</button>
+      <button type="button" id="escape-restart">↻ Restart</button>
     </div>
-    <div class="escape-room" aria-live="polite">
-      <div class="escape-room-icon" id="escape-icon">🚪</div>
-      <div class="escape-room-name" id="escape-room-name">Entrance Hall</div>
-      <p class="escape-room-desc" id="escape-room-desc">The front door is locked. There must be keys somewhere in this house.</p>
-    </div>
-    <div class="escape-actions">
-      <button type="button" onclick="escapeMove('north')">⬆️ Upstairs</button>
-      <button type="button" onclick="escapeMove('west')">⬅️ Kitchen</button>
-      <button type="button" onclick="escapeMove('east')">➡️ Living Room</button>
-      <button type="button" onclick="escapeMove('south')">⬇️ Front Door</button>
-      <button type="button" onclick="escapeSearch()">🔎 Search room</button>
-      <button type="button" onclick="escapeHide()">🤫 Hide</button>
-      <button type="button" onclick="escapeRestart()">↻ Restart</button>
-    </div>
-    <p class="escape-log" id="escape-log">Tip: Search every room. Hide when Granny gets close!</p>
+    <p class="escape-help">Computer: click the scene, move with WASD/arrow keys, and look around with your mouse. Press Esc to release the mouse. Tablet/mobile: use the arrow buttons and drag on the scene to look around.</p>
+    <p class="escape-log" id="escape-log" aria-live="polite">Click inside the 3D scene to begin. Find the glowing keys!</p>
   </div>
 </section>
+
 
 <!-- CULTURE -->
 <section class="red-section" id="culture">
@@ -711,6 +706,7 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
   <p>© 2026 Walid. All rights reserved.</p>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 let chinaMusicPlayer;
 
@@ -782,91 +778,140 @@ function toggleNightTheme() {
 })();
 
 
-/* Midnight House Escape game logic */
-const escapeRooms = {
-  hall: {name:"Entrance Hall",icon:"🚪",desc:"The front door is locked tight. You need three keys to escape.",north:"landing",west:"kitchen",east:"living",south:null},
-  kitchen: {name:"Kitchen",icon:"🍽️",desc:"A quiet kitchen. Cupboards creak in the cold air.",east:"hall",north:"bathroom"},
-  living: {name:"Living Room",icon:"🛋️",desc:"A dusty sofa and an old cabinet sit in the moonlight.",west:"hall",north:"study"},
-  landing: {name:"Upstairs Landing",icon:"🪜",desc:"The floorboards creak. You hear slow footsteps nearby.",south:"hall",west:"bedroom",east:"study"},
-  bathroom: {name:"Bathroom",icon:"🛁",desc:"A mirror is covered in mist. Something glints near the sink.",south:"kitchen"},
-  study: {name:"Study",icon:"📚",desc:"Books and papers are scattered across the desk.",south:"living",west:"landing"},
-  bedroom: {name:"Bedroom",icon:"🛏️",desc:"The old bedroom is silent. Check around carefully.",east:"landing"}
-};
-let escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0,grannyAlert:false};
-const escapeKeyRooms = ["kitchen","bathroom","bedroom"];
-function escapeRender(message) {
-  const room = escapeRooms[escapeState.room];
-  document.getElementById("escape-icon").textContent = room.icon;
-  document.getElementById("escape-room-name").textContent = room.name;
-  document.getElementById("escape-room-desc").textContent = room.desc;
-  document.getElementById("escape-keys").textContent = "🗝️ Keys: " + escapeState.keys.length + "/3";
-  document.getElementById("escape-turns").textContent = "👣 Moves: " + escapeState.moves;
-  document.getElementById("escape-granny").textContent = "👵 Granny: " + (escapeState.grannyAlert ? "VERY CLOSE!" : "Patrolling");
-  if (message) document.getElementById("escape-log").textContent = message;
+/* 3D first-person house escape game */
+let escapeScene, escapeCamera, escapeRenderer, escapePlayer, escapeGranny, escapeClock;
+let escapeKeys3D = [], escapeWalls = [], escapeHeld = {}, escapeRunning = false, escapeWon = false, escapeLost = false;
+let escapeCollected = 0, escapeStart = 0, escapeLastTime = 0, escapeHideUntil = 0, escapeYaw = 0, escapePitch = 0, escapeTouch = null;
+const escapeCanvas = document.getElementById("escape3d");
+function escapeText(message) { document.getElementById("escape-log").textContent = message; }
+function escapeHud() {
+  document.getElementById("escape-keys").textContent = "🗝️ Keys: " + escapeCollected + "/3";
+  document.getElementById("escape-status").textContent = escapeLost ? "👵 Granny caught you!" : (Date.now() < escapeHideUntil ? "🤫 Hidden" : "👵 Granny: roaming");
 }
-function escapeMove(direction) {
-  if (escapeState.over) return;
-  const next = escapeRooms[escapeState.room][direction];
-  if (!next) {
-    if (escapeState.room === "hall" && direction === "south") {
-      if (escapeState.keys.length === 3) {
-        escapeState.over = true;
-        escapeRender("🎉 YOU ESCAPED! You found all three keys and made it outside. Brilliant!");
-      } else {
-        escapeRender("🔒 The front door needs all three keys. Keep searching!");
-      }
-    } else escapeRender("There is no way through in that direction.");
-    return;
-  }
-  escapeState.room = next;
-  escapeState.moves++;
-  escapeState.caretaker++;
-  if (escapeState.caretaker % 6 === 0) {
-    escapeState.over = true;
-    escapeRender("👵 GRANNY CAUGHT YOU! Game over — press Restart to try again.");
-    return;
-  }
-  escapeState.grannyAlert = escapeState.caretaker % 3 === 0;
-  if (escapeState.grannyAlert) {
-    escapeRender("😱 You hear Granny's footsteps right outside! Hide or move quickly!");
-  } else {
-    escapeRender("You entered the " + escapeRooms[next].name + ". Granny is somewhere in the house...");
-  }
+function escapeWall(x,z,w,d,h=3.5) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color:0x514052,roughness:.92}));
+  mesh.position.set(x,h/2,z); escapeScene.add(mesh); escapeWalls.push({x,z,w,d,mesh});
 }
-function escapeHide() {
-  if (escapeState.over) return;
-  escapeState.moves++;
-  escapeState.caretaker = Math.max(0, escapeState.caretaker - 2);
-  escapeState.grannyAlert = false;
-  escapeRender("🤫 You hid quietly. Granny walked past without noticing you. Keep searching!");
+function escapeLamp(x,y,z,color,intensity=1.2) {
+  const light = new THREE.PointLight(color,intensity,9); light.position.set(x,y,z); escapeScene.add(light);
 }
-function escapeSearch() {
-  if (escapeState.over) return;
-  escapeState.searches++;
-  const room = escapeState.room;
-  if (escapeKeyRooms.includes(room) && !escapeState.keys.includes(room)) {
-    escapeState.keys.push(room);
-    escapeState.moves++;
-    escapeRender("✨ You found a key in the " + escapeRooms[room].name + "! " + (escapeState.keys.length === 3 ? "All keys found — return to the entrance hall!" : "Keep looking for the other keys."));
-    return;
-  }
-  if (room === "study" && !escapeState.codeFound) {
-    escapeState.codeFound = true;
-    escapeState.moves++;
-    escapeRender("📜 You found a note: 'The safest way out is the front door.' Keep collecting the keys!");
-    return;
-  }
-  escapeState.moves++;
-  if (escapeState.searches % 3 === 0) {
-    escapeRender("😰 A floorboard creaks behind you. The caretaker is close! Try another room.");
-  } else {
-    escapeRender("You searched carefully, but found nothing here. Try another room.");
-  }
+function escapeMakeKey(x,z) {
+  const group = new THREE.Group();
+  const gold = new THREE.MeshStandardMaterial({color:0xffd34e,metalness:.75,roughness:.22,emissive:0x8a5a00,emissiveIntensity:.8});
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,20),gold); ring.position.y=1.25; group.add(ring);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.48,10),gold); stem.position.set(0,.93,0); group.add(stem);
+  const tooth = new THREE.Mesh(new THREE.BoxGeometry(.18,.07,.07),gold); tooth.position.set(.08,.78,0); group.add(tooth);
+  group.position.set(x,0,z); group.userData.baseY=0; escapeScene.add(group); escapeKeys3D.push(group); escapeLamp(x,1.4,z,0xffc84d,1.5);
 }
-function escapeRestart() {
-  escapeState = {room:"hall",keys:[],moves:0,over:false,searches:0,caretaker:0,grannyAlert:false,codeFound:false};
-  escapeRender("New game started! Find the three keys and escape through the front door.");
+function escapeBuildGranny() {
+  const g = new THREE.Group();
+  const dress = new THREE.MeshStandardMaterial({color:0x6c172b,roughness:.9});
+  const skin = new THREE.MeshStandardMaterial({color:0xd9b59c});
+  const hair = new THREE.MeshStandardMaterial({color:0x26202a});
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.35,.48,1.15,12),dress); body.position.y=.95; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin); head.position.y=1.75; g.add(head);
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.31,16,8,0,Math.PI*2,0,Math.PI/2),hair); hairCap.position.y=1.88; g.add(hairCap);
+  const eyeMat = new THREE.MeshStandardMaterial({color:0x160b12});
+  [-.1,.1].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);eye.position.set(x,1.77,-.255);g.add(eye);});
+  for (const x of [-.19,.19]) { const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.75,8),skin);arm.position.set(x,1.0,0);arm.rotation.z=x<0?-.2:.2;g.add(arm); }
+  g.position.set(0,0,-8); escapeScene.add(g); return g;
 }
+function escapeInit3D() {
+  if (!window.THREE) { escapeText("The 3D engine did not load. Check your internet connection and refresh."); return; }
+  escapeScene = new THREE.Scene(); escapeScene.background = new THREE.Color(0x090811); escapeScene.fog = new THREE.Fog(0x090811,9,27);
+  escapeCamera = new THREE.PerspectiveCamera(75,escapeCanvas.clientWidth/escapeCanvas.clientHeight,.1,60);
+  escapeCamera.position.set(0,1.65,9); escapeYaw=0; escapePitch=0;
+  escapeRenderer = new THREE.WebGLRenderer({canvas:escapeCanvas,antialias:true}); escapeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); escapeRenderer.setSize(escapeCanvas.clientWidth,escapeCanvas.clientHeight,false); escapeRenderer.shadowMap.enabled=true;
+  escapeScene.add(new THREE.HemisphereLight(0xb6a2d5,0x211722,1.25));
+  const moonLight=new THREE.DirectionalLight(0xc6b8ff,1.1); moonLight.position.set(-5,9,6); escapeScene.add(moonLight);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x29232d,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=0;escapeScene.add(floor);
+  const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x17121d,side:THREE.DoubleSide}));ceiling.rotation.x=Math.PI/2;ceiling.position.y=3.6;escapeScene.add(ceiling);
+  escapeWall(0,-12,24,.5);escapeWall(0,12,24,.5);escapeWall(-12,0,.5,24);escapeWall(12,0,.5,24);
+  // Interior partitions leave door-sized gaps between the rooms.
+  escapeWall(-5,0,.35,8);escapeWall(5,0,.35,8);escapeWall(0,-4,8,.35);escapeWall(0,4,8,.35);
+  escapeWall(-8,-6,4,.3);escapeWall(8,6,4,.3);
+  // Doors and warm, flickering-looking lamps.
+  for (const p of [[-8,-8],[8,-8],[-8,8],[8,8],[0,0]]) { const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffc56a}));lamp.position.set(p[0],3.1,p[1]);escapeScene.add(lamp);escapeLamp(p[0],3,p[1],0xffa94d,1.1); }
+  // A visible exit door at the far end of the entrance hall.
+  const door=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.8,.18),new THREE.MeshStandardMaterial({color:0x542b22,roughness:.8}));door.position.set(0,1.4,11.65);escapeScene.add(door);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshStandardMaterial({color:0xffd56b,metalness:.8}));knob.position.set(.72,1.25,11.52);escapeScene.add(knob);
+  escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);
+  escapeGranny=escapeBuildGranny(); escapeClock=new THREE.Clock(); escapeStart=Date.now(); escapeRunning=true;
+  escapeAnimate();
+}
+function escapeBlocked(x,z) {
+  if (x < -11 || x > 11 || z < -11.5 || z > 11.5) return true;
+  return escapeWalls.some(w=>Math.abs(x-w.x)<w.w/2+.38 && Math.abs(z-w.z)<w.d/2+.38);
+}
+function escapeEnd(won) {
+  escapeWon=won; escapeLost=!won; escapeRunning=false;
+  escapeText(won ? "🎉 YOU ESCAPED! You found every key and made it outside!" : "😱 Granny caught you! Press Restart to try again.");
+  escapeHud();
+}
+function escapeAnimate() {
+  if (!escapeRenderer) return;
+  requestAnimationFrame(escapeAnimate);
+  if (!escapeRunning) { escapeRenderer.render(escapeScene,escapeCamera); return; }
+  const dt=Math.min(escapeClock.getDelta(),.05);
+  const forward=new THREE.Vector3(-Math.sin(escapeYaw),0,-Math.cos(escapeYaw));
+  const right=new THREE.Vector3(Math.cos(escapeYaw),0,-Math.sin(escapeYaw));
+  let move=new THREE.Vector3();
+  if (escapeHeld.KeyW||escapeHeld.ArrowUp||escapeHeld.forward) move.add(forward);
+  if (escapeHeld.KeyS||escapeHeld.ArrowDown||escapeHeld.back) move.sub(forward);
+  if (escapeHeld.KeyD||escapeHeld.ArrowRight||escapeHeld.right) move.add(right);
+  if (escapeHeld.KeyA||escapeHeld.ArrowLeft||escapeHeld.left) move.sub(right);
+  if (move.lengthSq()) {
+    move.normalize().multiplyScalar(4.1*dt);
+    const nx=escapeCamera.position.x+move.x,nz=escapeCamera.position.z+move.z;
+    if (!escapeBlocked(nx,escapeCamera.position.z)) escapeCamera.position.x=nx;
+    if (!escapeBlocked(escapeCamera.position.x,nz)) escapeCamera.position.z=nz;
+  }
+  escapeCamera.rotation.order="YXZ"; escapeCamera.rotation.y=escapeYaw; escapeCamera.rotation.x=escapePitch;
+  escapeKeys3D.forEach((key,i)=>{ if (!key.visible) return; key.rotation.y+=dt*1.5;key.position.y=.12+Math.sin(Date.now()*.003+i)*.12;
+    if (escapeCamera.position.distanceTo(key.position)<1.35) {key.visible=false;escapeCollected++;escapeHud();escapeText("✨ You picked up a glowing key! " + escapeCollected + " of 3 collected.");}
+  });
+  // Granny slowly follows the player through the house.
+  if (Date.now()>escapeHideUntil) {
+    const dx=escapeCamera.position.x-escapeGranny.position.x,dz=escapeCamera.position.z-escapeGranny.position.z;
+    const dist=Math.hypot(dx,dz);
+    if (dist>1.25) {const speed=dist<4?1.55:1.05;escapeGranny.position.x+=dx/dist*speed*dt;escapeGranny.position.z+=dz/dist*speed*dt;escapeGranny.rotation.y=Math.atan2(dx,dz);}
+    if (dist<1.15) {escapeEnd(false);}
+  }
+  if (escapeCollected===3 && escapeCamera.position.z>10.4 && Math.abs(escapeCamera.position.x)<1.35) escapeEnd(true);
+  document.getElementById("escape-time").textContent="⏱️ "+Math.floor((Date.now()-escapeStart)/60000)+":"+String(Math.floor((Date.now()-escapeStart)/1000)%60).padStart(2,"0");
+  escapeRenderer.render(escapeScene,escapeCamera);
+}
+function escapeRestart3D() {
+  if (!escapeScene) return;
+  escapeScene.traverse(o=>{if(o.geometry && o.parent===escapeScene && o.userData.isDynamic) escapeScene.remove(o);});
+  escapeKeys3D.forEach(k=>escapeScene.remove(k));escapeKeys3D=[];
+  if (escapeGranny) escapeScene.remove(escapeGranny);
+  escapeCollected=0;escapeWon=false;escapeLost=false;escapeHeld={};escapeHideUntil=0;escapeCamera.position.set(0,1.65,9);escapeYaw=0;escapePitch=0;
+  escapeMakeKey(-8,-7);escapeMakeKey(8,7);escapeMakeKey(-8,7);escapeGranny=escapeBuildGranny();escapeStart=Date.now();escapeClock.start();escapeRunning=true;escapeHud();escapeText("New game! Find all three glowing keys and reach the front exit.");
+}
+function escapeHide3D() {
+  if (!escapeRunning) return;
+  escapeHideUntil=Date.now()+4500;escapeGranny.position.x+=2.2;escapeGranny.position.z+=1.7;escapeHud();escapeText("🤫 You slipped into a hiding spot. Granny will lose track of you for a few seconds!");
+}
+escapeCanvas.addEventListener("click",()=>{if(escapeCanvas.requestPointerLock && window.matchMedia("(pointer:fine)").matches) escapeCanvas.requestPointerLock();escapeCanvas.focus();});
+document.addEventListener("mousemove",e=>{if(document.pointerLockElement===escapeCanvas && escapeRunning){escapeYaw-=e.movementX*.0022;escapePitch=Math.max(-1.15,Math.min(1.15,escapePitch-e.movementY*.0022));}});
+document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();escapeHeld[e.code]=true;});
+document.addEventListener("keyup",e=>{escapeHeld[e.code]=false;});
+escapeCanvas.addEventListener("touchstart",e=>{if(e.touches.length){escapeTouch={x:e.touches[0].clientX,y:e.touches[0].clientY};}},{passive:true});
+escapeCanvas.addEventListener("touchmove",e=>{if(!escapeTouch||!e.touches.length)return;const t=e.touches[0];escapeYaw-=(t.clientX-escapeTouch.x)*.006;escapePitch=Math.max(-1.1,Math.min(1.1,escapePitch-(t.clientY-escapeTouch.y)*.004));escapeTouch={x:t.clientX,y:t.clientY};},{passive:true});
+escapeCanvas.addEventListener("touchend",()=>{escapeTouch=null;});
+document.querySelectorAll("[data-move]").forEach(btn=>{
+  const dir=btn.dataset.move;
+  const down=e=>{e.preventDefault();escapeHeld[dir]=true;};
+  const up=e=>{e.preventDefault();escapeHeld[dir]=false;};
+  btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointerleave",up);btn.addEventListener("pointercancel",up);
+});
+document.getElementById("escape-hide").addEventListener("click",escapeHide3D);
+document.getElementById("escape-restart").addEventListener("click",escapeRestart3D);
+window.addEventListener("resize",()=>{if(escapeRenderer&&escapeCamera){const w=escapeCanvas.clientWidth,h=escapeCanvas.clientHeight;escapeCamera.aspect=w/h;escapeCamera.updateProjectionMatrix();escapeRenderer.setSize(w,h,false);}});
+
+
+escapeInit3D();
 
 function showMessage() {
   document.getElementById("message").innerHTML =
