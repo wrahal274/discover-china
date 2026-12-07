@@ -292,6 +292,21 @@ body.night-purple #theme-toggle {
   border-color: #f1dcff;
   box-shadow: 0 0 24px #c084fc88;
 }
+
+/* Keep the theme switch floating at the bottom-right */
+#theme-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  box-shadow: 0 5px 18px #0005;
+}
+@media (max-width: 600px) {
+  #theme-toggle {
+    right: 14px;
+    bottom: 14px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   body.night-purple::before { animation: none; }
   body.night-purple .card { transition: none; }
@@ -541,12 +556,32 @@ function setupChinaMusicPlayer() {
   });
 }
 
-function toggleNightTheme() {
-  const enabled = document.body.classList.toggle("night-purple");
+function applyNightTheme(enabled) {
+  document.body.classList.toggle("night-purple", enabled);
   const button = document.getElementById("theme-toggle");
   button.textContent = enabled ? "☀️ Original Theme" : "🌙 Night Purple Theme";
   button.setAttribute("aria-pressed", String(enabled));
 }
+
+function toggleNightTheme() {
+  const enabled = !document.body.classList.contains("night-purple");
+  applyNightTheme(enabled);
+  try {
+    localStorage.setItem("discoverChinaNightTheme", enabled ? "on" : "off");
+  } catch (error) {
+    // The theme still works for this visit if browser storage is unavailable.
+  }
+}
+
+(function restoreNightTheme() {
+  let savedTheme = "off";
+  try {
+    savedTheme = localStorage.getItem("discoverChinaNightTheme") || "off";
+  } catch (error) {
+    // Keep the original theme if browser storage is unavailable.
+  }
+  applyNightTheme(savedTheme === "on");
+})();
 
 function showMessage() {
   document.getElementById("message").innerHTML =
