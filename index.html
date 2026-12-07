@@ -931,7 +931,8 @@ function escapeInit3D() {
   // A visible exit door at the far end of the entrance hall.
   const door=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.8,.18),new THREE.MeshStandardMaterial({color:0x542b22,roughness:.8}));door.position.set(0,1.4,11.65);escapeScene.add(door);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshStandardMaterial({color:0xffd56b,metalness:.8}));knob.position.set(.72,1.25,11.52);escapeScene.add(knob);
-  escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);\n  escapeDecorateHouse();
+  escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);
+  escapeDecorateHouse();
   escapeGranny=escapeBuildGranny(); escapeClock=new THREE.Clock(); escapeStart=Date.now(); escapeRunning=true;
   escapeAnimate();
 }
