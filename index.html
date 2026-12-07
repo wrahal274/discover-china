@@ -418,6 +418,7 @@ body.night-purple #theme-toggle {
 
 
 /* 3D first-person house escape game */
+.escape-stage { position:relative; width:100%; }
 .escape-game-wrap { max-width: 980px; margin: 28px auto 0; background:#100e18; color:#f7efff; border:1px solid #8d6a9f; border-radius:20px; padding:18px; box-shadow:0 12px 35px #0005; }
 .escape-game-wrap h3 { color:#f2d8ff; font-size:25px; margin-bottom:8px; }
 .escape-game-wrap p { line-height:1.55; }
@@ -427,6 +428,13 @@ body.night-purple #theme-toggle {
 .escape-controls button { border:0; border-radius:22px; padding:11px 17px; font-weight:bold; background:#e7c5ff; color:#281536; cursor:pointer; }
 .escape-controls button:hover { background:#fff; }
 .escape-controls .move-pad { min-width:54px; min-height:48px; font-size:19px; touch-action:none; }
+/* Roblox-inspired touch controls: thumbstick left, jump right */
+.roblox-touch-controls { display:none; position:absolute; inset:0; z-index:5; pointer-events:none; }
+.roblox-joystick { position:absolute; left:18px; bottom:18px; width:124px; height:124px; border-radius:50%; border:3px solid #ffffff88; background:#17132688; box-shadow:inset 0 0 18px #0008,0 3px 15px #0008; pointer-events:auto; touch-action:none; }
+.roblox-joystick-knob { position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px; border-radius:50%; background:linear-gradient(145deg,#fff,#cbb5e9); border:2px solid #ffffffcc; box-shadow:0 3px 12px #0008; }
+.roblox-jump { position:absolute; right:22px; bottom:28px; width:82px; height:82px; border-radius:50%; border:3px solid #ffffffbb; background:linear-gradient(145deg,#fff0a8,#e9a52c); color:#4b2b08; font-size:16px; font-weight:900; box-shadow:0 5px 16px #0009; pointer-events:auto; touch-action:none; }
+.roblox-jump:active { transform:scale(.94); background:#fff4c7; }
+@media (pointer:coarse), (max-width:700px) { .roblox-touch-controls { display:block; } .escape-controls .move-pad { display:none; } .escape-help { font-size:12px; } }
 .escape-log { min-height:28px; margin-top:13px; color:#f4d9a6; line-height:1.5; }
 .escape-help { color:#d8c8e8; font-size:14px; margin-top:9px; }
 body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
@@ -578,7 +586,13 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
     <h3>🏚️ The Haunted House</h3>
     <p>Find all 3 keys and reach the front exit. Granny is roaming the house — keep moving!</p>
     <div class="escape-hud"><span id="escape-keys">🗝️ Keys: 0/3</span><span id="escape-status">👵 Granny: roaming</span><span id="escape-time">⏱️ 0:00</span></div>
-    <canvas id="escape3d" tabindex="0" aria-label="3D first-person escape game. Click to play and use WASD or arrow keys to move."></canvas>
+    <div class="escape-stage">
+      <canvas id="escape3d" tabindex="0" aria-label="3D first-person escape game. Use the on-screen joystick to move and jump button to jump."></canvas>
+      <div class="roblox-touch-controls" aria-label="Mobile game controls">
+        <div class="roblox-joystick" id="roblox-joystick" aria-label="Movement joystick"><div class="roblox-joystick-knob" id="roblox-joystick-knob"></div></div>
+        <button class="roblox-jump" id="roblox-jump" type="button" aria-label="Jump">⬆<br>JUMP</button>
+      </div>
+    </div>
     <div class="escape-controls">
       <button class="move-pad" data-move="forward" aria-label="Move forward">⬆️</button>
       <button class="move-pad" data-move="left" aria-label="Move left">⬅️</button>
@@ -588,7 +602,7 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
       <button type="button" id="escape-hide">🫣 Hide</button>
       <button type="button" id="escape-restart">↻ Restart</button>
     </div>
-    <p class="escape-help">Computer: click the scene, move with WASD/arrow keys, and look around with your mouse. Press Esc to release the mouse. Tablet/mobile: use the arrow buttons and drag on the scene to look around.</p>
+    <p class="escape-help">Computer: click the scene, move with WASD/arrow keys, and look around with your mouse. Press Esc to release the mouse. Tablet/mobile: use the Roblox-style joystick to move, tap JUMP, and drag the scene to look around.</p>
     <p class="escape-log" id="escape-log" aria-live="polite">Click inside the 3D scene to begin. Find the glowing keys!</p>
   </div>
 </section>
@@ -790,6 +804,7 @@ function toggleNightTheme() {
 let escapeScene, escapeCamera, escapeRenderer, escapePlayer, escapeGranny, escapeClock;
 let escapeKeys3D = [], escapeWalls = [], escapeHeld = {}, escapeRunning = false, escapeWon = false, escapeLost = false;
 let escapeCollected = 0, escapeStart = 0, escapeLastTime = 0, escapeHideUntil = 0, escapeYaw = 0, escapePitch = 0, escapeTouch = null;
+let escapeJoystick = {x:0,y:0}, escapeJumpUntil = 0;
 const escapeCanvas = document.getElementById("escape3d");
 function escapeText(message) { document.getElementById("escape-log").textContent = message; }
 function escapeHud() {
@@ -868,12 +883,17 @@ function escapeAnimate() {
   if (escapeHeld.KeyS||escapeHeld.ArrowDown||escapeHeld.back) move.sub(forward);
   if (escapeHeld.KeyD||escapeHeld.ArrowRight||escapeHeld.right) move.add(right);
   if (escapeHeld.KeyA||escapeHeld.ArrowLeft||escapeHeld.left) move.sub(right);
+  if (Math.abs(escapeJoystick.y)>.08) move.addScaledVector(forward,-escapeJoystick.y);
+  if (Math.abs(escapeJoystick.x)>.08) move.addScaledVector(right,escapeJoystick.x);
   if (move.lengthSq()) {
     move.normalize().multiplyScalar(4.1*dt);
     const nx=escapeCamera.position.x+move.x,nz=escapeCamera.position.z+move.z;
     if (!escapeBlocked(nx,escapeCamera.position.z)) escapeCamera.position.x=nx;
     if (!escapeBlocked(escapeCamera.position.x,nz)) escapeCamera.position.z=nz;
   }
+  const jumping = Date.now()<escapeJumpUntil;
+  const jumpProgress = jumping ? 1-(escapeJumpUntil-Date.now())/520 : 0;
+  escapeCamera.position.y = 1.65 + (jumping ? Math.sin(Math.max(0,Math.min(1,jumpProgress))*Math.PI)*.85 : 0);
   escapeCamera.rotation.order="YXZ"; escapeCamera.rotation.y=escapeYaw; escapeCamera.rotation.x=escapePitch;
   escapeKeys3D.forEach((key,i)=>{ if (!key.visible) return; key.rotation.y+=dt*1.5;key.position.y=.12+Math.sin(Date.now()*.003+i)*.12;
     if (escapeCamera.position.distanceTo(key.position)<1.35) {key.visible=false;escapeCollected++;escapeHud();escapeText("✨ You picked up a glowing key! " + escapeCollected + " of 3 collected.");}
@@ -894,7 +914,7 @@ function escapeRestart3D() {
   escapeScene.traverse(o=>{if(o.geometry && o.parent===escapeScene && o.userData.isDynamic) escapeScene.remove(o);});
   escapeKeys3D.forEach(k=>escapeScene.remove(k));escapeKeys3D=[];
   if (escapeGranny) escapeScene.remove(escapeGranny);
-  escapeCollected=0;escapeWon=false;escapeLost=false;escapeHeld={};escapeHideUntil=0;escapeCamera.position.set(0,1.65,9);escapeYaw=0;escapePitch=0;
+  escapeCollected=0;escapeWon=false;escapeLost=false;escapeHeld={};escapeJoystick={x:0,y:0};escapeJumpUntil=0;escapeHideUntil=0;escapeCamera.position.set(0,1.65,9);escapeYaw=0;escapePitch=0;
   escapeMakeKey(-8,-7);escapeMakeKey(8,7);escapeMakeKey(-8,7);escapeGranny=escapeBuildGranny();escapeStart=Date.now();escapeClock.start();escapeRunning=true;escapeHud();escapeText("New game! Find all three glowing keys and reach the front exit.");
 }
 function escapeHide3D() {
@@ -902,6 +922,31 @@ function escapeHide3D() {
   escapeHideUntil=Date.now()+4500;escapeGranny.position.x+=2.2;escapeGranny.position.z+=1.7;escapeHud();escapeText("🤫 You slipped into a hiding spot. Granny will lose track of you for a few seconds!");
 }
 escapeCanvas.addEventListener("click",()=>{if(escapeCanvas.requestPointerLock && window.matchMedia("(pointer:fine)").matches) escapeCanvas.requestPointerLock();escapeCanvas.focus();});
+/* Roblox-style virtual thumbstick and jump button */
+(function setupRobloxTouchControls(){
+  const base=document.getElementById("roblox-joystick");
+  const knob=document.getElementById("roblox-joystick-knob");
+  const jump=document.getElementById("roblox-jump");
+  if(!base||!knob||!jump)return;
+  let pointer=null;
+  function resetStick(){pointer=null;escapeJoystick={x:0,y:0};knob.style.transform="translate(0px,0px)";}
+  base.addEventListener("pointerdown",e=>{
+    e.preventDefault();pointer=e.pointerId;base.setPointerCapture(pointer);updateStick(e);
+  });
+  base.addEventListener("pointermove",e=>{if(pointer===e.pointerId)updateStick(e);});
+  base.addEventListener("pointerup",e=>{if(pointer===e.pointerId)resetStick();});
+  base.addEventListener("pointercancel",resetStick);
+  function updateStick(e){
+    const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy);
+    if(len>max){dx=dx/len*max;dy=dy/len*max;}
+    escapeJoystick={x:dx/max,y:dy/max};
+    knob.style.transform="translate("+dx+"px,"+dy+"px)";
+  }
+  jump.addEventListener("pointerdown",e=>{
+    e.preventDefault();if(escapeRunning)escapeJumpUntil=Date.now()+520;
+  });
+})();
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===escapeCanvas && escapeRunning){escapeYaw-=e.movementX*.0022;escapePitch=Math.max(-1.15,Math.min(1.15,escapePitch-e.movementY*.0022));}});
 document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();escapeHeld[e.code]=true;});
 document.addEventListener("keyup",e=>{escapeHeld[e.code]=false;});
