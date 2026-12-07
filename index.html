@@ -1068,10 +1068,11 @@ const CHAT_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/send-chat-message";
 const CHAT_REST_URL = CHAT_SUPABASE_URL + "/rest/v1/chat_messages";
 
 function chatHeaders() {
+  // JWT verification is disabled for this Edge Function.
+  // The publishable key identifies the Supabase project; no user token is sent.
   return {
     "Content-Type": "application/json",
-    "apikey": CHAT_PUBLISHABLE_KEY,
-    "Authorization": "Bearer " + CHAT_PUBLISHABLE_KEY
+    "apikey": CHAT_PUBLISHABLE_KEY
   };
 }
 
@@ -1081,7 +1082,7 @@ async function loadChatMessages() {
   status.textContent = "Loading messages…";
   try {
     const response = await fetch(CHAT_REST_URL + "?select=id,nickname,message,created_at&order=created_at.desc&limit=50", {
-      headers: { "apikey": CHAT_PUBLISHABLE_KEY, "Authorization": "Bearer " + CHAT_PUBLISHABLE_KEY }
+      headers: { "apikey": CHAT_PUBLISHABLE_KEY }
     });
     if (!response.ok) throw new Error("Could not load messages (" + response.status + ").");
     const messages = await response.json();
@@ -1132,7 +1133,10 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
     status.textContent = "Message sent! 🎉";
     await loadChatMessages();
   } catch (error) {
-    status.textContent = error.message || "Something went wrong while sending.";
+    console.error("Discover China chat send error:", error);
+    status.textContent = error instanceof TypeError
+      ? "Connection failed. Please check the website connection and try again."
+      : (error.message || "Something went wrong while sending.");
   } finally {
     sendButton.disabled = false;
   }
