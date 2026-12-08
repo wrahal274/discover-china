@@ -418,6 +418,59 @@ body.night-purple #theme-toggle {
   box-shadow: 0 0 24px #c084fc88;
 }
 
+
+/* Crimson moon theme */
+body.red-theme {
+  background: radial-gradient(ellipse at 14% 12%, #6b1728 0%, transparent 38%),
+    radial-gradient(ellipse at 86% 58%, #45101f 0%, transparent 44%),
+    linear-gradient(145deg, #16070c, #2b0b16 55%, #10060b);
+  background-attachment: fixed; background-size: 180% 180%;
+  animation: dreamy-background-drift 28s ease-in-out infinite alternate;
+  color: #ffe8ec;
+}
+.dreamy-red-moon-scene { display:none; position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+body.red-theme .dreamy-red-moon-scene { display:block; }
+body.red-theme .dreamy-sun-scene, body.red-theme .dreamy-scene { display:none; }
+.dreamy-red-moon {
+  position:absolute; top:9vh; right:9vw; font-size:clamp(58px,9vw,112px); line-height:1;
+  filter: sepia(1) saturate(8) hue-rotate(300deg) drop-shadow(0 0 18px #ff9aaa) drop-shadow(0 0 42px #e11d48);
+  animation:moon-float 8s ease-in-out infinite;
+}
+body.red-theme > *:not(.dreamy-red-moon-scene) { position:relative; z-index:1; }
+body.red-theme header { background:linear-gradient(110deg,#510d20,#941b36,#5c1025); box-shadow:0 8px 30px #f43f5e22; }
+body.red-theme nav a:hover { color:#ffc0cb; text-shadow:0 0 12px #fb7185; }
+body.red-theme .hero {
+  background:linear-gradient(135deg,#270710bb,#78172c88),url("https://images.unsplash.com/photo-1537531383496-f4749b8032cf?w=1600") center/cover;
+  box-shadow:inset 0 0 100px #27071099;
+}
+body.red-theme .hero h1 { color:#fff0f2; text-shadow:0 0 14px #fb7185,0 0 34px #be123c; }
+body.red-theme section { background-color:transparent; }
+body.red-theme section h2, body.red-theme .card h3, body.red-theme #message { color:#ffb4c1; text-shadow:0 0 16px #fb718555; }
+body.red-theme .red-section { background:linear-gradient(130deg,#4a0d20dd,#801a32dd,#3a0b1bdd); color:#fff0f2; }
+body.red-theme .red-section h2 { color:#ffd1d9; }
+body.red-theme .food { background:#35101dcc; }
+body.red-theme .card { background:linear-gradient(145deg,#4a1726,#2c0d19); color:#ffe8ec; border:1px solid #fb718555; box-shadow:0 10px 30px #05020588,0 0 18px #e11d4822; }
+body.red-theme .card:hover { transform:translateY(-8px); box-shadow:0 14px 34px #05020599,0 0 26px #fb718566; }
+body.red-theme footer { background:linear-gradient(135deg,#10050a,#3b0c1c); border-top:1px solid #fb718555; }
+body.red-theme footer h2 { color:#ffd1d9; }
+body.red-theme footer a { color:#ffb4c1; }
+body.red-theme .btn { background:linear-gradient(110deg,#fb7185,#e11d48); color:#fff7f8; box-shadow:0 5px 22px #e11d4844; }
+body.red-theme .btn:hover { background:linear-gradient(110deg,#fda4af,#fb7185); box-shadow:0 6px 28px #fb718588; }
+body.red-theme #theme-toggle { border-color:#fecdd3; box-shadow:0 0 24px #e11d4888; }
+body.red-theme .escape-game-wrap { background:linear-gradient(145deg,#35101d,#1d0911); color:#ffe8ec; border-color:#fb7185; box-shadow:0 12px 35px #0008,0 0 25px #e11d4822; }
+body.red-theme .escape-game-wrap h3 { color:#ffd1d9; }
+body.red-theme .escape-game-wrap .game-tagline, body.red-theme .escape-help { color:#f9b9c5; }
+body.red-theme .escape-hud { color:#ffe0e6; }
+body.red-theme .escape-hud span { background:#64172b; color:#fff0f2; }
+body.red-theme .escape-controls button, body.red-theme .roblox-joystick, body.red-theme .roblox-jump { background:linear-gradient(145deg,#a21d3d,#641329); color:#fff0f2; border-color:#fb7185; }
+body.red-theme .escape-log { background:#210a13; color:#ffd1d9; border-color:#a8324e; }
+body.red-theme #community-chat { background:linear-gradient(135deg,#35101d,#521326); }
+body.red-theme .chat-panel { background:#2a0b16; border:1px solid #fb718555; color:#ffe8ec; }
+body.red-theme .chat-panel label, body.red-theme .chat-message strong, body.red-theme .chat-status { color:#ffc0cb; }
+body.red-theme .chat-panel input, body.red-theme .chat-panel textarea { background:#18070d; color:#fff; border-color:#a8324e; }
+body.red-theme .chat-message { background:#451323; border-color:#a8324e; }
+body.red-theme .chat-message time { color:#eab0bb; }
+
 /* Keep the theme switch floating at the bottom-right */
 #theme-toggle {
   position: fixed;
@@ -565,6 +618,10 @@ body:not(.night-purple) .escape-game-wrap:fullscreen { background:#f4ead7; }
 
 <div class="dreamy-sun-scene" aria-hidden="true">
   <div class="dreamy-sun">☀️</div>
+</div>
+
+<div class="dreamy-red-moon-scene" aria-hidden="true">
+  <div class="dreamy-red-moon">🌕</div>
 </div>
 
 <!-- NAVIGATION -->
@@ -899,32 +956,43 @@ function setupChinaMusicPlayer() {
   });
 }
 
-function applyNightTheme(enabled) {
-  document.body.classList.toggle("night-purple", enabled);
+function applySiteTheme(theme) {
+  const selectedTheme = ["light", "night", "red"].includes(theme) ? theme : "light";
+  document.body.classList.toggle("night-purple", selectedTheme === "night");
+  document.body.classList.toggle("red-theme", selectedTheme === "red");
   const button = document.getElementById("theme-toggle");
-  button.textContent = enabled ? "☀️ Original Theme" : "🌙 Night Purple Theme";
-  button.setAttribute("aria-pressed", String(enabled));
+  const labels = {
+    light: "🌙 Night Purple Theme",
+    night: "🔴 Crimson Moon Theme",
+    red: "☀️ Original Theme"
+  };
+  button.textContent = labels[selectedTheme];
+  button.setAttribute("aria-pressed", String(selectedTheme !== "light"));
 }
 
 function toggleNightTheme() {
-  const enabled = !document.body.classList.contains("night-purple");
-  applyNightTheme(enabled);
-  if (typeof escapeApplyLighting === "function") escapeApplyLighting(enabled);
+  const current = document.body.classList.contains("red-theme") ? "red" :
+    document.body.classList.contains("night-purple") ? "night" : "light";
+  const next = current === "light" ? "night" : current === "night" ? "red" : "light";
+  applySiteTheme(next);
+  if (typeof escapeApplyLighting === "function") escapeApplyLighting(next !== "light");
   try {
-    localStorage.setItem("discoverChinaNightTheme", enabled ? "on" : "off");
+    localStorage.setItem("discoverChinaTheme", next);
+    localStorage.removeItem("discoverChinaNightTheme");
   } catch (error) {
     // The theme still works for this visit if browser storage is unavailable.
   }
 }
 
-(function restoreNightTheme() {
-  let savedTheme = "off";
+(function restoreSiteTheme() {
+  let savedTheme = "light";
   try {
-    savedTheme = localStorage.getItem("discoverChinaNightTheme") || "off";
+    savedTheme = localStorage.getItem("discoverChinaTheme") ||
+      (localStorage.getItem("discoverChinaNightTheme") === "on" ? "night" : "light");
   } catch (error) {
     // Keep the original theme if browser storage is unavailable.
   }
-  applyNightTheme(savedTheme === "on");
+  applySiteTheme(savedTheme);
 })();
 
 
