@@ -1,6 +1,7 @@
 // Discover AI - Supabase Edge Function
 // Set OPENAI_API_KEY as a Supabase secret. Never put it in index.html.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const OPENAI_API_URL = "https://api.openai.com/v1/responses";
 const ALLOWED_ORIGIN = "https://wrahal274.github.io";
@@ -32,7 +33,9 @@ serve(async (req) => {
   }
 
   const apiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!apiKey) {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!apiKey || !supabaseUrl || !serviceRoleKey) {
     return jsonResponse({ error: "Discover AI is not configured yet. Please try again later." }, 503);
   }
 
@@ -41,6 +44,32 @@ serve(async (req) => {
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 1000) {
       return jsonResponse({ error: "Please send a message between 1 and 1000 characters." }, 400);
+    }
+
+    // Apply a database-backed per-IP limit before spending API tokens.
+    const forwardedFor = req.headers.get("x-forwarded-for") || "";
+    const clientIp = forwardedFor.split(",")[0].trim() || "unknown";
+    const ipDigest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(clientIp + ":" + apiKey.slice(-12))
+    );
+    const ipHash = Array.from(new Uint8Array(ipDigest))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    const { data: allowed, error: limitError } = await supabase.rpc("consume_ai_rate_limit", {
+      p_ip_hash: ipHash,
+      p_limit: 10,
+      p_window_seconds: 60
+    });
+    if (limitError) {
+      console.error("Discover AI rate-limit check failed:", limitError.message);
+      return jsonResponse({ error: "Discover AI is temporarily unavailable. Please try again later." }, 503);
+    }
+    if (allowed !== true) {
+      return jsonResponse({ error: "Too many messages too quickly. Please wait a minute and try again." }, 429);
     }
 
     const suppliedHistory = Array.isArray(body?.history) ? body.history : [];
