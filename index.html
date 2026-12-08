@@ -549,6 +549,28 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 .chat-message { padding:13px 15px; border-radius:12px; background:#fff6e9; border:1px solid #f0d7b8; overflow-wrap:anywhere; }
 .chat-message strong { color:#9d1717; }
 .chat-message time { display:block; margin-top:6px; color:#806d60; font-size:12px; }
+.chat-gif { display:block; width:min(100%,320px); max-height:260px; object-fit:contain; margin-top:8px; border-radius:10px; }
+.gif-picker { margin-top:14px; padding:14px; border:1px solid #d9b9a2; border-radius:12px; background:#fffaf4; color:#35251c; }
+.gif-picker[hidden], .chat-gif-preview[hidden] { display:none; }
+.gif-picker-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.gif-search-row { display:flex; gap:8px; }
+.gif-search-row input { min-width:0; flex:1; }
+.gif-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; max-height:310px; overflow:auto; }
+.gif-result { padding:4px; border:1px solid #ddd; border-radius:9px; background:#fff; cursor:pointer; }
+.gif-result img { display:block; width:100%; height:105px; object-fit:cover; border-radius:6px; }
+.gif-result:focus-visible, .gif-result:hover { outline:3px solid #a855f7; }
+.gif-attribution { margin:10px 0 0; font-size:12px; text-align:right; }
+.chat-gif-preview { margin-top:10px; padding:10px; border:1px solid #d9b9a2; border-radius:10px; }
+.chat-gif-preview img { display:block; max-width:220px; max-height:150px; border-radius:8px; }
+body.night-purple .gif-picker { background:#160f25; color:#f6edff; border-color:#795a91; }
+body.night-purple .gif-picker input { background:#160f25; color:#fff; border-color:#795a91; }
+body.night-purple .gif-result { background:#211832; border-color:#795a91; }
+body.night-purple .chat-gif-preview { border-color:#795a91; }
+body.red-theme .gif-picker { background:#18070d; color:#ffe8ec; border-color:#a8324e; }
+body.red-theme .gif-picker input { background:#18070d; color:#fff; border-color:#a8324e; }
+body.red-theme .gif-result { background:#2a0b16; border-color:#a8324e; }
+body.red-theme .chat-gif-preview { border-color:#a8324e; }
+@media(max-width:480px) { .gif-search-row { flex-direction:column; } .gif-results { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 body.night-purple #community-chat { background:linear-gradient(135deg,#211536,#30204a); }
 body.night-purple .chat-panel { background:#211832; border:1px solid #a77bd055; color:#f6edff; }
 body.night-purple .chat-panel label,body.night-purple .chat-message strong,body.night-purple .chat-status { color:#e7caff; }
@@ -861,10 +883,29 @@ body:not(.night-purple):not(.red-theme) .escape-game-wrap:fullscreen { backgroun
       <label for="chat-nickname">Nickname (1–20 characters)</label>
       <input id="chat-nickname" name="nickname" maxlength="20" required autocomplete="nickname" placeholder="Your nickname">
       <label for="chat-message">Message (1–300 characters)</label>
-      <textarea id="chat-message" name="message" maxlength="300" required placeholder="Write a friendly message..."></textarea>
+      <textarea id="chat-message" name="message" maxlength="300" placeholder="Write a friendly message..."></textarea>
+      <div class="chat-gif-preview" id="chat-gif-preview" hidden>
+        <p style="margin:0 0 8px;font-weight:bold;">GIF selected</p>
+        <img id="chat-gif-preview-image" alt="Selected GIF preview">
+        <button class="btn" type="button" id="chat-gif-remove">Remove GIF ✕</button>
+      </div>
       <div class="chat-actions">
+        <button class="btn" type="button" id="chat-gif-open">GIF 🎞️</button>
         <button class="btn" type="submit" id="chat-send">Send message 💌</button>
         <button class="btn" type="button" id="chat-refresh">Refresh messages ↻</button>
+      </div>
+      <div class="gif-picker" id="gif-picker" hidden>
+        <div class="gif-picker-top">
+          <strong>Choose a GIF 🎬</strong>
+          <button class="btn" type="button" id="gif-picker-close" aria-label="Close GIF picker">Close ✕</button>
+        </div>
+        <div class="gif-search-row">
+          <input id="gif-search" type="search" maxlength="50" placeholder="Search GIFs..." aria-label="Search GIFs">
+          <button class="btn" type="button" id="gif-search-button">Search 🔎</button>
+        </div>
+        <p id="gif-picker-status" role="status" aria-live="polite">Loading popular GIFs…</p>
+        <div class="gif-results" id="gif-results"></div>
+        <p class="gif-attribution">Powered by <a href="https://giphy.com/" target="_blank" rel="noopener noreferrer">GIPHY</a></p>
       </div>
       <p class="chat-status" id="chat-status" role="status" aria-live="polite">Loading messages…</p>
     </form>
@@ -1278,8 +1319,29 @@ async function loadChatMessages() {
       card.className = "chat-message";
       const author = document.createElement("strong");
       author.textContent = item.nickname;
-      const body = document.createElement("p");
-      body.textContent = item.message;
+      const body = document.createElement("div");
+      if (typeof item.message === "string" && item.message.startsWith("GIF:")) {
+        const gifUrl = item.message.slice(4);
+        try {
+          const parsedGifUrl = new URL(gifUrl);
+          if (parsedGifUrl.protocol === "https:" && parsedGifUrl.hostname === "media.giphy.com") {
+            const gif = document.createElement("img");
+            gif.className = "chat-gif";
+            gif.src = parsedGifUrl.href;
+            gif.alt = "GIF shared in chat";
+            gif.loading = "lazy";
+            body.appendChild(gif);
+          } else {
+            body.textContent = "GIF unavailable.";
+          }
+        } catch {
+          body.textContent = "GIF unavailable.";
+        }
+      } else {
+        const messageText = document.createElement("p");
+        messageText.textContent = item.message;
+        body.appendChild(messageText);
+      }
       const time = document.createElement("time");
       const date = new Date(item.created_at);
       time.dateTime = item.created_at;
@@ -1293,6 +1355,95 @@ async function loadChatMessages() {
   }
 }
 
+/* GIPHY-powered GIF picker. GIPHY requires client-side search and visible attribution. */
+const GIPHY_API_KEY = "x2hcMTcclnV43ta4TFoXEKyEBbMukFIz";
+const gifPicker = document.getElementById("gif-picker");
+const gifSearchInput = document.getElementById("gif-search");
+const gifResults = document.getElementById("gif-results");
+const gifPickerStatus = document.getElementById("gif-picker-status");
+const chatGifPreview = document.getElementById("chat-gif-preview");
+const chatGifPreviewImage = document.getElementById("chat-gif-preview-image");
+let selectedGifUrl = "";
+
+function clearSelectedGif() {
+  selectedGifUrl = "";
+  chatGifPreview.hidden = true;
+  chatGifPreviewImage.removeAttribute("src");
+}
+
+async function loadGiphyResults(query = "") {
+  gifPickerStatus.textContent = query ? "Searching GIFs…" : "Loading popular GIFs…";
+  gifResults.replaceChildren();
+  try {
+    const endpoint = query
+      ? "https://api.giphy.com/v1/gifs/search"
+      : "https://api.giphy.com/v1/gifs/trending";
+    const params = new URLSearchParams({
+      api_key: GIPHY_API_KEY,
+      rating: "g",
+      limit: "12",
+      bundle: "messaging_non_clips"
+    });
+    if (query) {
+      params.set("q", query);
+      params.set("lang", "en");
+    }
+    const response = await fetch(endpoint + "?" + params.toString());
+    if (!response.ok) throw new Error("GIF search is temporarily unavailable.");
+    const result = await response.json();
+    const gifs = Array.isArray(result.data) ? result.data : [];
+    gifs.forEach(item => {
+      const imageUrl = item.images?.fixed_height_small?.url || item.images?.fixed_height?.url;
+      if (!imageUrl) return;
+      const parsed = new URL(imageUrl);
+      if (parsed.protocol !== "https:" || parsed.hostname !== "media.giphy.com") return;
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "gif-result";
+      choice.setAttribute("aria-label", "Select GIF");
+      const image = document.createElement("img");
+      image.src = parsed.href;
+      image.alt = item.title || "GIF";
+      image.loading = "lazy";
+      choice.appendChild(image);
+      choice.addEventListener("click", () => {
+        selectedGifUrl = parsed.href;
+        chatGifPreviewImage.src = selectedGifUrl;
+        chatGifPreview.hidden = false;
+        gifPicker.hidden = true;
+        document.getElementById("chat-status").textContent = "GIF selected! Tap Send message to share it. 🎉";
+      });
+      gifResults.appendChild(choice);
+    });
+    gifPickerStatus.textContent = gifs.length ? "Choose a GIF to add it to your message." : "No GIFs found. Try another search.";
+  } catch (error) {
+    gifPickerStatus.textContent = error.message || "Could not load GIFs.";
+  }
+}
+
+document.getElementById("chat-gif-open").addEventListener("click", () => {
+  gifPicker.hidden = false;
+  if (!gifPicker.dataset.loaded) {
+    gifPicker.dataset.loaded = "true";
+    loadGiphyResults();
+  }
+});
+document.getElementById("gif-picker-close").addEventListener("click", () => {
+  gifPicker.hidden = true;
+});
+document.getElementById("gif-search-button").addEventListener("click", () => {
+  const query = gifSearchInput.value.trim().slice(0, 50);
+  if (query) loadGiphyResults(query);
+});
+gifSearchInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const query = gifSearchInput.value.trim().slice(0, 50);
+    if (query) loadGiphyResults(query);
+  }
+});
+document.getElementById("chat-gif-remove").addEventListener("click", clearSelectedGif);
+
 document.getElementById("public-chat-form").addEventListener("submit", async event => {
   event.preventDefault();
   const nicknameInput = document.getElementById("chat-nickname");
@@ -1301,21 +1452,23 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
   const status = document.getElementById("chat-status");
   const nickname = nicknameInput.value.trim();
   const message = messageInput.value.trim();
-  if (!nickname || nickname.length > 20 || !message || message.length > 300) {
-    status.textContent = "Please check the nickname and message lengths.";
+  if (!nickname || nickname.length > 20 || (!message && !selectedGifUrl) || message.length > 300) {
+    status.textContent = "Please enter a nickname and a message or choose a GIF.";
     return;
   }
+  const messageToSend = selectedGifUrl ? "GIF:" + selectedGifUrl : message;
   sendButton.disabled = true;
   status.textContent = "Sending your message…";
   try {
     const response = await fetch(CHAT_FUNCTION_URL, {
       method: "POST",
       headers: chatHeaders(),
-      body: JSON.stringify({ nickname, message })
+      body: JSON.stringify({ nickname, message: messageToSend })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent (" + response.status + ").");
     messageInput.value = "";
+    clearSelectedGif();
     status.textContent = "Message sent! 🎉";
     await loadChatMessages();
   } catch (error) {
