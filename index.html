@@ -553,7 +553,12 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 .chat-delete-button:disabled { opacity:.6; cursor:wait; }
 body.night-purple .chat-delete-button { background:#352044; color:#f0d8ff; border-color:#bd8cff; }
 body.red-theme .chat-delete-button { background:#4b1022; color:#ffd1d9; border-color:#fb7185; }
-.chat-gif { display:block; width:min(100%,320px); max-height:260px; object-fit:contain; margin-top:8px; border-radius:10px; }
+.chat-gif, .chat-photo { display:block; width:min(100%,320px); max-height:280px; object-fit:contain; margin-top:8px; border-radius:10px; }
+.chat-photo-preview { margin-top:10px; padding:10px; border:1px solid #d9b9a2; border-radius:10px; }
+.chat-photo-preview[hidden] { display:none; }
+.chat-photo-preview img { display:block; max-width:220px; max-height:160px; object-fit:contain; border-radius:8px; }
+body.night-purple .chat-photo-preview { border-color:#795a91; }
+body.red-theme .chat-photo-preview { border-color:#a8324e; }
 .gif-picker { margin-top:14px; padding:14px; border:1px solid #d9b9a2; border-radius:12px; background:#fffaf4; color:#35251c; }
 .gif-picker[hidden], .chat-gif-preview[hidden] { display:none; }
 .gif-picker-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
@@ -893,7 +898,14 @@ body:not(.night-purple):not(.red-theme) .escape-game-wrap:fullscreen { backgroun
         <img id="chat-gif-preview-image" alt="Selected GIF preview">
         <button class="btn" type="button" id="chat-gif-remove">Remove GIF ✕</button>
       </div>
+      <div class="chat-photo-preview" id="chat-photo-preview" hidden>
+        <p style="margin:0 0 8px;font-weight:bold;">Photo selected</p>
+        <img id="chat-photo-preview-image" alt="Selected photo preview">
+        <button class="btn" type="button" id="chat-photo-remove">Remove photo ✕</button>
+      </div>
+      <input id="chat-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <div class="chat-actions">
+        <button class="btn" type="button" id="chat-photo-open">Photo 📷</button>
         <button class="btn" type="button" id="chat-gif-open">GIF 🎞️</button>
         <button class="btn" type="submit" id="chat-send">Send message 💌</button>
         <button class="btn" type="button" id="chat-refresh">Refresh messages ↻</button>
@@ -1298,6 +1310,8 @@ const CHAT_PUBLISHABLE_KEY = "sb_publishable_KQ_NaPxupwGtPcsKZD616g_La0j-YN3";
 const CHAT_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/send-chat-message";
 const CHAT_DELETE_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/delete-chat-message";
 const CHAT_REST_URL = CHAT_SUPABASE_URL + "/rest/v1/chat_messages";
+const CHAT_PHOTO_BUCKET = "chat-photos";
+const CHAT_MAX_PHOTO_SIZE = 3 * 1024 * 1024;
 
 const CHAT_OWNER_TOKEN_KEY = "discoverChinaChatOwnerToken";
 
@@ -1347,7 +1361,7 @@ async function loadChatMessages() {
         const gifUrl = item.message.slice(4);
         try {
           const parsedGifUrl = new URL(gifUrl);
-          if (parsedGifUrl.protocol === "https:" && /^media\d*\.giphy\.com$/.test(parsedGifUrl.hostname)) {
+          if (parsedGifUrl.protocol === "https:" && /^media\\d*\\.giphy\\.com$/.test(parsedGifUrl.hostname)) {
             const gif = document.createElement("img");
             gif.className = "chat-gif";
             gif.src = parsedGifUrl.href;
@@ -1359,6 +1373,24 @@ async function loadChatMessages() {
           }
         } catch {
           body.textContent = "GIF unavailable.";
+        }
+      } else if (typeof item.message === "string" && item.message.startsWith("PHOTO:")) {
+        const photoUrl = item.message.slice(6);
+        try {
+          const parsedPhotoUrl = new URL(photoUrl);
+          if (parsedPhotoUrl.protocol === "https:" && parsedPhotoUrl.origin === CHAT_SUPABASE_URL &&
+              parsedPhotoUrl.pathname.startsWith("/storage/v1/object/public/" + CHAT_PHOTO_BUCKET + "/")) {
+            const photo = document.createElement("img");
+            photo.className = "chat-photo";
+            photo.src = parsedPhotoUrl.href;
+            photo.alt = "Photo shared in chat";
+            photo.loading = "lazy";
+            body.appendChild(photo);
+          } else {
+            body.textContent = "Photo unavailable.";
+          }
+        } catch {
+          body.textContent = "Photo unavailable.";
         }
       } else {
         const messageText = document.createElement("p");
@@ -1405,6 +1437,66 @@ async function loadChatMessages() {
   } catch (error) {
     status.textContent = error.message || "Could not load messages.";
   }
+}
+
+/* Photo sharing uses a public, size-limited Supabase Storage bucket. */
+const chatPhotoInput = document.getElementById("chat-photo-file");
+const chatPhotoPreview = document.getElementById("chat-photo-preview");
+const chatPhotoPreviewImage = document.getElementById("chat-photo-preview-image");
+let selectedChatPhoto = null;
+let chatPhotoPreviewUrl = "";
+
+function clearSelectedChatPhoto() {
+  selectedChatPhoto = null;
+  chatPhotoInput.value = "";
+  chatPhotoPreview.hidden = true;
+  chatPhotoPreviewImage.removeAttribute("src");
+  if (chatPhotoPreviewUrl) URL.revokeObjectURL(chatPhotoPreviewUrl);
+  chatPhotoPreviewUrl = "";
+}
+
+document.getElementById("chat-photo-open").addEventListener("click", () => chatPhotoInput.click());
+document.getElementById("chat-photo-remove").addEventListener("click", clearSelectedChatPhoto);
+chatPhotoInput.addEventListener("change", () => {
+  const file = chatPhotoInput.files && chatPhotoInput.files[0];
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    document.getElementById("chat-status").textContent = "Please choose a JPG, PNG, or WebP photo.";
+    clearSelectedChatPhoto();
+    return;
+  }
+  if (file.size > CHAT_MAX_PHOTO_SIZE) {
+    document.getElementById("chat-status").textContent = "Please choose a photo smaller than 3 MB.";
+    clearSelectedChatPhoto();
+    return;
+  }
+  if (selectedGifUrl) clearSelectedGif();
+  selectedChatPhoto = file;
+  if (chatPhotoPreviewUrl) URL.revokeObjectURL(chatPhotoPreviewUrl);
+  chatPhotoPreviewUrl = URL.createObjectURL(file);
+  chatPhotoPreviewImage.src = chatPhotoPreviewUrl;
+  chatPhotoPreview.hidden = false;
+  document.getElementById("chat-status").textContent = "Photo ready to send 📷";
+});
+
+async function uploadChatPhoto(file) {
+  const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+  const fileName = crypto.randomUUID() + "." + extension;
+  const uploadUrl = CHAT_SUPABASE_URL + "/storage/v1/object/" + CHAT_PHOTO_BUCKET + "/" + fileName;
+  const response = await fetch(uploadUrl, {
+    method: "POST",
+    headers: {
+      "apikey": CHAT_PUBLISHABLE_KEY,
+      "Content-Type": file.type,
+      "x-upsert": "false"
+    },
+    body: file
+  });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw new Error(detail.message || detail.error || "Photo upload failed (" + response.status + ").");
+  }
+  return CHAT_SUPABASE_URL + "/storage/v1/object/public/" + CHAT_PHOTO_BUCKET + "/" + fileName;
 }
 
 /* GIPHY-powered GIF picker. GIPHY requires client-side search and visible attribution. */
@@ -1504,14 +1596,22 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
   const status = document.getElementById("chat-status");
   const nickname = nicknameInput.value.trim();
   const message = messageInput.value.trim();
-  if (!nickname || nickname.length > 20 || (!message && !selectedGifUrl) || message.length > 300) {
-    status.textContent = "Please enter a nickname and a message or choose a GIF.";
+  if (!nickname || nickname.length > 20 || (!message && !selectedGifUrl && !selectedChatPhoto) || message.length > 300) {
+    status.textContent = "Please enter a nickname and a message, photo, or GIF.";
     return;
   }
-  const messageToSend = selectedGifUrl ? "GIF:" + selectedGifUrl : message;
+  if (selectedGifUrl && selectedChatPhoto) {
+    status.textContent = "Please send one photo or one GIF at a time.";
+    return;
+  }
   sendButton.disabled = true;
-  status.textContent = "Sending your message…";
+  status.textContent = selectedChatPhoto ? "Uploading your photo…" : "Sending your message…";
   try {
+    const messageToSend = selectedGifUrl
+      ? "GIF:" + selectedGifUrl
+      : selectedChatPhoto
+        ? "PHOTO:" + await uploadChatPhoto(selectedChatPhoto)
+        : message;
     const response = await fetch(CHAT_FUNCTION_URL, {
       method: "POST",
       headers: chatHeaders(),
@@ -1521,6 +1621,7 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
     if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent (" + response.status + ").");
     messageInput.value = "";
     clearSelectedGif();
+    clearSelectedChatPhoto();
     status.textContent = "Message sent! 🎉";
     await loadChatMessages();
   } catch (error) {
