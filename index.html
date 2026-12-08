@@ -1361,7 +1361,7 @@ async function loadChatMessages() {
         const gifUrl = item.message.slice(4);
         try {
           const parsedGifUrl = new URL(gifUrl);
-          if (parsedGifUrl.protocol === "https:" && /^media\\d*\\.giphy\\.com$/.test(parsedGifUrl.hostname)) {
+          if (parsedGifUrl.protocol === "https:" && /^media\d*\.giphy\.com$/.test(parsedGifUrl.hostname)) {
             const gif = document.createElement("img");
             gif.className = "chat-gif";
             gif.src = parsedGifUrl.href;
