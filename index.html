@@ -304,6 +304,22 @@ body.night-purple .dreamy-scene {
   filter: drop-shadow(0 0 18px #f7e7ff) drop-shadow(0 0 42px #c4a0ff);
   animation: moon-float 8s ease-in-out infinite;
 }
+/* Warm daytime sun, shown only in the original light theme */
+.dreamy-sun-scene {
+  display: block; position: fixed; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+}
+body.night-purple .dreamy-sun-scene { display: none; }
+.dreamy-sun {
+  position: absolute; top: 9vh; right: 9vw;
+  font-size: clamp(58px, 9vw, 112px); line-height: 1;
+  filter: drop-shadow(0 0 16px #fff2a8) drop-shadow(0 0 38px #ffbd45);
+  animation: sun-float 8s ease-in-out infinite;
+}
+@keyframes sun-float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-12px) rotate(5deg); }
+}
 @keyframes moon-float {
   0%, 100% { transform: translateY(0) rotate(-5deg); }
   50% { transform: translateY(-15px) rotate(5deg); }
@@ -540,6 +556,10 @@ body:not(.night-purple) .escape-game-wrap:fullscreen { background:#f4ead7; }
 
 <div class="dreamy-scene" aria-hidden="true">
   <div class="dreamy-moon">🌙</div>
+</div>
+
+<div class="dreamy-sun-scene" aria-hidden="true">
+  <div class="dreamy-sun">☀️</div>
 </div>
 
 <!-- NAVIGATION -->
