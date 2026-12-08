@@ -565,19 +565,19 @@ body.red-theme .chat-photo-preview { border-color:#a8324e; }
 .gif-search-row { display:flex; gap:8px; }
 .gif-search-row input { min-width:0; flex:1; }
 .gif-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; max-height:none; overflow:visible; align-items:stretch; }
-.gif-result { display:flex; min-width:0; min-height:124px; padding:5px; border:1px solid #ddd; border-radius:10px; background:#fff; cursor:pointer; align-items:center; justify-content:center; }
-.gif-result img { display:block; width:100%; height:120px; object-fit:contain; border-radius:7px; background:#f1f1f1; }
+.gif-result { display:flex; min-width:0; min-height:124px; padding:3px; border:1px solid #d9b9a255; border-radius:10px; background:transparent; cursor:pointer; align-items:center; justify-content:center; }
+.gif-result img { display:block; width:100%; height:120px; object-fit:contain; border-radius:7px; background:transparent; }
 .gif-result:focus-visible, .gif-result:hover { outline:3px solid #a855f7; }
 .gif-attribution { margin:10px 0 0; font-size:12px; text-align:right; }
 .chat-gif-preview { margin-top:10px; padding:10px; border:1px solid #d9b9a2; border-radius:10px; }
 .chat-gif-preview img { display:block; max-width:220px; max-height:150px; border-radius:8px; }
 body.night-purple .gif-picker { background:#160f25; color:#f6edff; border-color:#795a91; }
 body.night-purple .gif-picker input { background:#160f25; color:#fff; border-color:#795a91; }
-body.night-purple .gif-result { background:#211832; border-color:#795a91; }
+body.night-purple .gif-result { background:transparent; border-color:#795a91; }
 body.night-purple .chat-gif-preview { border-color:#795a91; }
 body.red-theme .gif-picker { background:#18070d; color:#ffe8ec; border-color:#a8324e; }
 body.red-theme .gif-picker input { background:#18070d; color:#fff; border-color:#a8324e; }
-body.red-theme .gif-result { background:#2a0b16; border-color:#a8324e; }
+body.red-theme .gif-result { background:transparent; border-color:#a8324e; }
 body.red-theme .chat-gif-preview { border-color:#a8324e; }
 @media(max-width:600px) { .gif-search-row { flex-direction:column; } .gif-results { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .gif-result { min-height:112px; } .gif-result img { height:108px; } }
 @media(min-width:900px) { .gif-results { grid-template-columns:repeat(4,minmax(0,1fr)); } }
