@@ -549,6 +549,10 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 .chat-message { padding:13px 15px; border-radius:12px; background:#fff6e9; border:1px solid #f0d7b8; overflow-wrap:anywhere; }
 .chat-message strong { color:#9d1717; }
 .chat-message time { display:block; margin-top:6px; color:#806d60; font-size:12px; }
+.chat-delete-button { display:inline-block; margin-top:10px; padding:7px 11px; border:1px solid #b4233d; border-radius:8px; background:#fff0f2; color:#9f1239; font-weight:bold; cursor:pointer; }
+.chat-delete-button:disabled { opacity:.6; cursor:wait; }
+body.night-purple .chat-delete-button { background:#352044; color:#f0d8ff; border-color:#bd8cff; }
+body.red-theme .chat-delete-button { background:#4b1022; color:#ffd1d9; border-color:#fb7185; }
 .chat-gif { display:block; width:min(100%,320px); max-height:260px; object-fit:contain; margin-top:8px; border-radius:10px; }
 .gif-picker { margin-top:14px; padding:14px; border:1px solid #d9b9a2; border-radius:12px; background:#fffaf4; color:#35251c; }
 .gif-picker[hidden], .chat-gif-preview[hidden] { display:none; }
@@ -1292,7 +1296,25 @@ escapeInit3D();
 const CHAT_SUPABASE_URL = "https://chtouabaohaubuazvzed.supabase.co";
 const CHAT_PUBLISHABLE_KEY = "sb_publishable_KQ_NaPxupwGtPcsKZD616g_La0j-YN3";
 const CHAT_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/send-chat-message";
+const CHAT_DELETE_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/delete-chat-message";
 const CHAT_REST_URL = CHAT_SUPABASE_URL + "/rest/v1/chat_messages";
+
+const CHAT_OWNER_TOKEN_KEY = "discoverChinaChatOwnerToken";
+
+function getChatOwnerToken() {
+  let token = localStorage.getItem(CHAT_OWNER_TOKEN_KEY);
+  if (!token) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    token = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(CHAT_OWNER_TOKEN_KEY, token);
+  }
+  return token;
+}
+
+async function hashChatOwnerToken(token) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
 
 function chatHeaders() {
   // JWT verification is disabled for this Edge Function.
@@ -1308,7 +1330,8 @@ async function loadChatMessages() {
   const list = document.getElementById("chat-messages");
   status.textContent = "Loading messages…";
   try {
-    const response = await fetch(CHAT_REST_URL + "?select=id,nickname,message,created_at&order=created_at.desc&limit=50", {
+    const ownerHash = await hashChatOwnerToken(getChatOwnerToken());
+    const response = await fetch(CHAT_REST_URL + "?select=id,nickname,message,created_at,owner_token_hash&order=created_at.desc&limit=50", {
       headers: { "apikey": CHAT_PUBLISHABLE_KEY }
     });
     if (!response.ok) throw new Error("Could not load messages (" + response.status + ").");
@@ -1347,6 +1370,35 @@ async function loadChatMessages() {
       time.dateTime = item.created_at;
       time.textContent = date.toLocaleString();
       card.append(author, body, time);
+      if (item.owner_token_hash && item.owner_token_hash === ownerHash) {
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "chat-delete-button";
+        deleteButton.textContent = "Delete my message";
+        deleteButton.addEventListener("click", async () => {
+          if (!confirm("Delete this message? This cannot be undone.")) return;
+          deleteButton.disabled = true;
+          deleteButton.textContent = "Deleting…";
+          try {
+            const deleteResponse = await fetch(CHAT_DELETE_FUNCTION_URL, {
+              method: "POST",
+              headers: chatHeaders(),
+              body: JSON.stringify({ id: item.id, ownerToken: getChatOwnerToken() })
+            });
+            const deleteResult = await deleteResponse.json().catch(() => ({}));
+            if (!deleteResponse.ok || !deleteResult.success) {
+              throw new Error(deleteResult.error || "Message could not be deleted.");
+            }
+            status.textContent = "Your message was deleted.";
+            await loadChatMessages();
+          } catch (error) {
+            status.textContent = error.message || "Could not delete this message.";
+            deleteButton.disabled = false;
+            deleteButton.textContent = "Delete my message";
+          }
+        });
+        card.appendChild(deleteButton);
+      }
       list.appendChild(card);
     });
     status.textContent = messages.length ? "Showing the latest " + messages.length + " messages." : "No messages yet. Be the first to say hello!";
@@ -1463,7 +1515,7 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
     const response = await fetch(CHAT_FUNCTION_URL, {
       method: "POST",
       headers: chatHeaders(),
-      body: JSON.stringify({ nickname, message: messageToSend })
+      body: JSON.stringify({ nickname, message: messageToSend, ownerToken: getChatOwnerToken() })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent (" + response.status + ").");
