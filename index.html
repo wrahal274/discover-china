@@ -350,6 +350,11 @@ body.night-purple > * {
   position: relative;
   z-index: 1;
 }
+/* Keep daytime page content above the fixed sun, just like night mode and its moon */
+body:not(.night-purple) > *:not(.dreamy-sun-scene) {
+  position: relative;
+  z-index: 1;
+}
 @keyframes dreamy-twinkle {
   from { opacity: .28; }
   to { opacity: .72; }
