@@ -351,7 +351,7 @@ body.night-purple > * {
   z-index: 1;
 }
 /* Keep daytime page content above the fixed sun, just like night mode and its moon */
-body:not(.night-purple) > *:not(.dreamy-sun-scene) {
+body:not(.night-purple):not(.red-theme) > *:not(.dreamy-sun-scene) {
   position: relative;
   z-index: 1;
 }
@@ -432,8 +432,15 @@ body.red-theme {
 body.red-theme .dreamy-red-moon-scene { display:block; }
 body.red-theme .dreamy-sun-scene, body.red-theme .dreamy-scene { display:none; }
 .dreamy-red-moon {
-  position:absolute; top:9vh; right:9vw; font-size:clamp(58px,9vw,112px); line-height:1;
-  filter: sepia(1) saturate(8) hue-rotate(300deg) drop-shadow(0 0 18px #ff9aaa) drop-shadow(0 0 42px #e11d48);
+  position:absolute; top:9vh; right:9vw;
+  width:clamp(64px,9vw,112px); aspect-ratio:1; border-radius:50%;
+  background:
+    radial-gradient(circle at 28% 30%, #ffb1bd 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 62%, #a51d3b 0 8%, transparent 9%),
+    radial-gradient(circle at 40% 75%, #c52b4a 0 6%, transparent 7%),
+    radial-gradient(circle at 65% 25%, #f47b91 0 4%, transparent 5%),
+    radial-gradient(circle at 35% 35%, #ff9bab, #e83c5d 58%, #8e1532 100%);
+  box-shadow:0 0 18px #ff9aaa,0 0 42px #e11d48,0 0 75px #be123c88;
   animation:moon-float 8s ease-in-out infinite;
 }
 body.red-theme > *:not(.dreamy-red-moon-scene) { position:relative; z-index:1; }
@@ -554,58 +561,58 @@ body.night-purple .chat-message time { color:#cbb6dc; }
 
 
 /* Granny game daytime UI: keep the whole game bright in the light theme */
-body:not(.night-purple) .escape-game-wrap {
+body:not(.night-purple):not(.red-theme) .escape-game-wrap {
   background:linear-gradient(145deg,#fff8e9,#eadfc9);
   color:#342719;
   border:1px solid #c5a77b;
   box-shadow:0 12px 30px #6b4c2b22;
 }
-body:not(.night-purple) .escape-game-wrap h3 {
+body:not(.night-purple):not(.red-theme) .escape-game-wrap h3 {
   color:#70421f;
   text-shadow:none;
 }
-body:not(.night-purple) .escape-game-wrap .game-tagline,
-body:not(.night-purple) .escape-help {
+body:not(.night-purple):not(.red-theme) .escape-game-wrap .game-tagline,
+body:not(.night-purple):not(.red-theme) .escape-help {
   color:#66513a;
 }
-body:not(.night-purple) .escape-hud { color:#60401e; }
-body:not(.night-purple) .escape-hud span {
+body:not(.night-purple):not(.red-theme) .escape-hud { color:#60401e; }
+body:not(.night-purple):not(.red-theme) .escape-hud span {
   background:#fff1d5;
   color:#60401e;
   border:1px solid #d9bd8d;
   box-shadow:none;
 }
-body:not(.night-purple) .escape-controls button {
+body:not(.night-purple):not(.red-theme) .escape-controls button {
   background:linear-gradient(145deg,#d9bd8d,#c49b62);
   color:#342719;
   border:1px solid #a77e49;
   box-shadow:0 3px 9px #60401e22;
 }
-body:not(.night-purple) .escape-controls button:hover { background:#ead5ad; }
-body:not(.night-purple) #escape3d {
+body:not(.night-purple):not(.red-theme) .escape-controls button:hover { background:#ead5ad; }
+body:not(.night-purple):not(.red-theme) #escape3d {
   background:#d9c8a9;
   border:1px solid #b99a6b;
   box-shadow:0 5px 16px #60401e22;
 }
-body:not(.night-purple) .escape-log {
+body:not(.night-purple):not(.red-theme) .escape-log {
   background:#fff3dc;
   color:#60401e;
   border:1px solid #d9bd8d;
 }
-body:not(.night-purple) .roblox-joystick {
+body:not(.night-purple):not(.red-theme) .roblox-joystick {
   background:#806b4c66;
   border-color:#fff9;
 }
-body:not(.night-purple) .roblox-joystick-knob {
+body:not(.night-purple):not(.red-theme) .roblox-joystick-knob {
   background:linear-gradient(145deg,#fff,#dfd0b4);
   border-color:#fff;
 }
-body:not(.night-purple) .roblox-jump {
+body:not(.night-purple):not(.red-theme) .roblox-jump {
   background:linear-gradient(145deg,#ffe6a3,#d8a34e);
   color:#50340e;
   border-color:#fff4d6;
 }
-body:not(.night-purple) .escape-game-wrap:fullscreen { background:#f4ead7; }
+body:not(.night-purple):not(.red-theme) .escape-game-wrap:fullscreen { background:#f4ead7; }
 
 </style>
 </head>
@@ -975,7 +982,7 @@ function toggleNightTheme() {
     document.body.classList.contains("night-purple") ? "night" : "light";
   const next = current === "light" ? "night" : current === "night" ? "red" : "light";
   applySiteTheme(next);
-  if (typeof escapeApplyLighting === "function") escapeApplyLighting(next !== "light");
+  if (typeof escapeApplyLighting === "function") escapeApplyLighting(next);
   try {
     localStorage.setItem("discoverChinaTheme", next);
     localStorage.removeItem("discoverChinaNightTheme");
@@ -1066,26 +1073,30 @@ function escapeBuildGranny() {
   for (const x of [-.19,.19]) { const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.75,8),skin);arm.position.set(x,1.0,0);arm.rotation.z=x<0?-.2:.2;g.add(arm); }
   g.position.set(0,0,-8); escapeScene.add(g); return g;
 }
-function escapeApplyLighting(isNight = document.body.classList.contains("night-purple")) {
+function escapeApplyLighting(theme = (document.body.classList.contains("red-theme") ? "red" : document.body.classList.contains("night-purple") ? "night" : "light")) {
   if (!escapeScene) return;
-  const background = isNight ? 0x090811 : 0xe7d8bd;
+  const selectedTheme = typeof theme === "boolean" ? (theme ? "night" : "light") : theme;
+  const isNight = selectedTheme !== "light";
+  const isRed = selectedTheme === "red";
+  const background = isRed ? 0x260812 : isNight ? 0x090811 : 0xe7d8bd;
   escapeScene.background.setHex(background);
   if (escapeScene.fog) escapeScene.fog.color.setHex(background);
   if (escapeAmbientLight) {
-    escapeAmbientLight.color.setHex(isNight ? 0xb6a2d5 : 0xffedcf);
-    escapeAmbientLight.groundColor.setHex(isNight ? 0x211722 : 0x8c765e);
-    escapeAmbientLight.intensity = isNight ? 1.05 : 2.0;
+    escapeAmbientLight.color.setHex(isRed ? 0xffa0b0 : isNight ? 0xb6a2d5 : 0xffedcf);
+    escapeAmbientLight.groundColor.setHex(isRed ? 0x3d101e : isNight ? 0x211722 : 0x8c765e);
+    escapeAmbientLight.intensity = isRed ? 1.15 : isNight ? 1.05 : 2.0;
   }
   if (escapeSunLight) {
-    escapeSunLight.color.setHex(isNight ? 0xc6b8ff : 0xffe0a1);
-    escapeSunLight.intensity = isNight ? 1.1 : 2.1;
+    escapeSunLight.color.setHex(isRed ? 0xff526f : isNight ? 0xc6b8ff : 0xffe0a1);
+    escapeSunLight.intensity = isRed ? 1.25 : isNight ? 1.1 : 2.1;
     escapeSunLight.position.set(isNight ? -5 : 4, 9, isNight ? 6 : -5);
   }
-  if (escapeFloor) escapeFloor.material.color.setHex(isNight ? 0x29232d : 0xb9a98e);
+  if (escapeFloor) escapeFloor.material.color.setHex(isRed ? 0x4a1725 : isNight ? 0x29232d : 0xb9a98e);
   if (escapeCeiling) escapeCeiling.visible = isNight;
   escapeScene.traverse(object => {
     if (object.isPointLight && object.userData.baseIntensity !== undefined) {
       object.intensity = isNight ? object.userData.baseIntensity : object.userData.baseIntensity * 0.35;
+      if (isRed) object.color.setHex(0xff7188);
     }
   });
 }
@@ -1111,7 +1122,7 @@ function escapeInit3D() {
   escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);
   escapeDecorateHouse();
   escapeGranny=escapeBuildGranny(); escapeClock=new THREE.Clock(); escapeStart=Date.now(); escapeRunning=true;
-  escapeApplyLighting(document.body.classList.contains("night-purple"));
+  escapeApplyLighting(document.body.classList.contains("red-theme") ? "red" : document.body.classList.contains("night-purple") ? "night" : "light");
   escapeAnimate();
 }
 function escapeBlocked(x,z) {
