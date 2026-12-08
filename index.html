@@ -829,6 +829,7 @@ function applyNightTheme(enabled) {
 function toggleNightTheme() {
   const enabled = !document.body.classList.contains("night-purple");
   applyNightTheme(enabled);
+  if (typeof escapeApplyLighting === "function") escapeApplyLighting(enabled);
   try {
     localStorage.setItem("discoverChinaNightTheme", enabled ? "on" : "off");
   } catch (error) {
@@ -849,6 +850,7 @@ function toggleNightTheme() {
 
 /* 3D first-person house escape game */
 let escapeScene, escapeCamera, escapeRenderer, escapePlayer, escapeGranny, escapeClock;
+let escapeAmbientLight, escapeSunLight, escapeFloor, escapeCeiling;
 let escapeKeys3D = [], escapeWalls = [], escapeHeld = {}, escapeRunning = false, escapeWon = false, escapeLost = false;
 let escapeCollected = 0, escapeStart = 0, escapeLastTime = 0, escapeHideUntil = 0, escapeYaw = 0, escapePitch = 0, escapeTouch = null;
 let escapeJoystick = {x:0,y:0}, escapeJumpUntil = 0;
@@ -863,7 +865,10 @@ function escapeWall(x,z,w,d,h=3.5) {
   mesh.position.set(x,h/2,z); escapeScene.add(mesh); escapeWalls.push({x,z,w,d,mesh});
 }
 function escapeLamp(x,y,z,color,intensity=1.2) {
-  const light = new THREE.PointLight(color,intensity,9); light.position.set(x,y,z); escapeScene.add(light);
+  const light = new THREE.PointLight(color,intensity,9);
+  light.userData.baseIntensity = intensity;
+  light.position.set(x,y,z);
+  escapeScene.add(light);
 }
 function escapeDecorateHouse() {
   const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -890,7 +895,7 @@ function escapeDecorateHouse() {
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),new THREE.MeshStandardMaterial({color:0xffd58b,emissive:0xff9d3d,emissiveIntensity:.8}));
   lamp.position.set(0,2.55,0);escapeScene.add(lamp);escapeLamp(0,2.6,0,0xffb45c,2.2);
   box(1.8,.42,.12,0,3.05,10.9,mat(0x1d563b));
-  const signGlow=new THREE.PointLight(0x62ff9b,1.2,5);signGlow.position.set(0,2.8,10);escapeScene.add(signGlow);
+  const signGlow=new THREE.PointLight(0x62ff9b,1.2,5);signGlow.userData.baseIntensity=1.2;signGlow.position.set(0,2.8,10);escapeScene.add(signGlow);
 }
 function escapeMakeKey(x,z) {
   const group = new THREE.Group();
@@ -913,16 +918,40 @@ function escapeBuildGranny() {
   for (const x of [-.19,.19]) { const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.75,8),skin);arm.position.set(x,1.0,0);arm.rotation.z=x<0?-.2:.2;g.add(arm); }
   g.position.set(0,0,-8); escapeScene.add(g); return g;
 }
+function escapeApplyLighting(isNight = document.body.classList.contains("night-purple")) {
+  if (!escapeScene) return;
+  const background = isNight ? 0x090811 : 0xe7d8bd;
+  escapeScene.background.setHex(background);
+  if (escapeScene.fog) escapeScene.fog.color.setHex(background);
+  if (escapeAmbientLight) {
+    escapeAmbientLight.color.setHex(isNight ? 0xb6a2d5 : 0xffedcf);
+    escapeAmbientLight.groundColor.setHex(isNight ? 0x211722 : 0x8c765e);
+    escapeAmbientLight.intensity = isNight ? 1.05 : 2.0;
+  }
+  if (escapeSunLight) {
+    escapeSunLight.color.setHex(isNight ? 0xc6b8ff : 0xffe0a1);
+    escapeSunLight.intensity = isNight ? 1.1 : 2.1;
+    escapeSunLight.position.set(isNight ? -5 : 4, 9, isNight ? 6 : -5);
+  }
+  if (escapeFloor) escapeFloor.material.color.setHex(isNight ? 0x29232d : 0xb9a98e);
+  if (escapeCeiling) escapeCeiling.visible = isNight;
+  escapeScene.traverse(object => {
+    if (object.isPointLight && object.userData.baseIntensity !== undefined) {
+      object.intensity = isNight ? object.userData.baseIntensity : object.userData.baseIntensity * 0.35;
+    }
+  });
+}
+
 function escapeInit3D() {
   if (!window.THREE) { escapeText("The 3D engine did not load. Check your internet connection and refresh."); return; }
   escapeScene = new THREE.Scene(); escapeScene.background = new THREE.Color(0x090811); escapeScene.fog = new THREE.Fog(0x090811,9,27);
   escapeCamera = new THREE.PerspectiveCamera(75,escapeCanvas.clientWidth/escapeCanvas.clientHeight,.1,60);
   escapeCamera.position.set(0,1.65,9); escapeYaw=0; escapePitch=0;
   escapeRenderer = new THREE.WebGLRenderer({canvas:escapeCanvas,antialias:true}); escapeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); escapeRenderer.setSize(escapeCanvas.clientWidth,escapeCanvas.clientHeight,false); escapeRenderer.shadowMap.enabled=true;
-  escapeScene.add(new THREE.HemisphereLight(0xb6a2d5,0x211722,1.05));
-  const moonLight=new THREE.DirectionalLight(0xc6b8ff,1.1); moonLight.position.set(-5,9,6); escapeScene.add(moonLight);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x29232d,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=0;escapeScene.add(floor);
-  const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x17121d,side:THREE.DoubleSide}));ceiling.rotation.x=Math.PI/2;ceiling.position.y=3.6;escapeScene.add(ceiling);
+  escapeAmbientLight = new THREE.HemisphereLight(0xb6a2d5,0x211722,1.05); escapeScene.add(escapeAmbientLight);
+  escapeSunLight = new THREE.DirectionalLight(0xc6b8ff,1.1); escapeSunLight.position.set(-5,9,6); escapeScene.add(escapeSunLight);
+  escapeFloor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x29232d,roughness:1}));escapeFloor.rotation.x=-Math.PI/2;escapeFloor.position.y=0;escapeScene.add(escapeFloor);
+  escapeCeiling=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x17121d,side:THREE.DoubleSide}));escapeCeiling.rotation.x=Math.PI/2;escapeCeiling.position.y=3.6;escapeScene.add(escapeCeiling);
   escapeWall(0,-12,24,.5);escapeWall(0,12,24,.5);escapeWall(-12,0,.5,24);escapeWall(12,0,.5,24);
   // Interior partitions leave door-sized gaps between the rooms.
   escapeWall(-5,0,.35,8);escapeWall(5,0,.35,8);escapeWall(0,-4,8,.35);escapeWall(0,4,8,.35);
@@ -934,6 +963,7 @@ function escapeInit3D() {
   escapeMakeKey(-8, -7); escapeMakeKey(8, 7); escapeMakeKey(-8, 7);
   escapeDecorateHouse();
   escapeGranny=escapeBuildGranny(); escapeClock=new THREE.Clock(); escapeStart=Date.now(); escapeRunning=true;
+  escapeApplyLighting(document.body.classList.contains("night-purple"));
   escapeAnimate();
 }
 function escapeBlocked(x,z) {
