@@ -1324,7 +1324,7 @@ async function loadChatMessages() {
         const gifUrl = item.message.slice(4);
         try {
           const parsedGifUrl = new URL(gifUrl);
-          if (parsedGifUrl.protocol === "https:" && parsedGifUrl.hostname === "media.giphy.com") {
+          if (parsedGifUrl.protocol === "https:" && /^media\d*\.giphy\.com$/.test(parsedGifUrl.hostname)) {
             const gif = document.createElement("img");
             gif.className = "chat-gif";
             gif.src = parsedGifUrl.href;
@@ -1396,7 +1396,7 @@ async function loadGiphyResults(query = "") {
       const imageUrl = item.images?.fixed_height_small?.url || item.images?.fixed_height?.url;
       if (!imageUrl) return;
       const parsed = new URL(imageUrl);
-      if (parsed.protocol !== "https:" || parsed.hostname !== "media.giphy.com") return;
+      if (parsed.protocol !== "https:" || !/^media\d*\.giphy\.com$/.test(parsed.hostname)) return;
       const choice = document.createElement("button");
       choice.type = "button";
       choice.className = "gif-result";
