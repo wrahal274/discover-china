@@ -1,9 +1,9 @@
 // Discover AI - Supabase Edge Function
-// Set OPENAI_API_KEY as a Supabase secret. Never put it in index.html.
+// Set GEMINI_API_KEY as a Supabase secret. Never put it in index.html.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const OPENAI_API_URL = "https://api.openai.com/v1/responses";
+const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
 const ALLOWED_ORIGIN = "https://wrahal274.github.io";
 
 const corsHeaders = {
@@ -32,7 +32,7 @@ serve(async (req) => {
     return jsonResponse({ error: "Use POST for chat messages." }, 405);
   }
 
-  const apiKey = Deno.env.get("OPENAI_API_KEY");
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!apiKey || !supabaseUrl || !serviceRoleKey) {
@@ -79,36 +79,39 @@ serve(async (req) => {
       return content ? [{ role: item.role, content }] : [];
     });
 
-    const response = await fetch(OPENAI_API_URL, {
+    const response = await fetch(GEMINI_API_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
+        "x-goog-api-key": apiKey,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "gpt-6.2-sol",
-        instructions: "You are Discover AI, a friendly, helpful general-purpose assistant on a public educational website. Answer questions about any appropriate topic clearly and accurately. Be welcoming to visitors of different ages and backgrounds. Keep answers concise but useful. If you are unsure, say so rather than inventing facts. Do not ask users to share passwords, private contact details, precise location, or other sensitive personal information. Do not claim to browse the web or perform actions you have not actually performed. Keep content age-appropriate.",
-        input: [
-          ...history,
-          { role: "user", content: message }
+        systemInstruction: {
+          parts: [{
+            text: "You are Discover AI, a friendly, helpful general-purpose assistant on a public educational website. Answer appropriate questions clearly and accurately. Be welcoming to visitors of different ages and backgrounds. Keep answers concise but useful. If you are unsure, say so rather than inventing facts. Do not ask users to share passwords, private contact details, precise location, or other sensitive personal information. Do not claim to browse the web or perform actions you have not actually performed. Keep content age-appropriate."
+          }]
+        },
+        contents: [
+          ...history.map((item: any) => ({
+            role: item.role === "assistant" ? "model" : "user",
+            parts: [{ text: item.content }]
+          })),
+          { role: "user", parts: [{ text: message }] }
         ],
-        max_output_tokens: 500,
-        store: false
+        generationConfig: { maxOutputTokens: 500 }
       })
     });
 
     const data = await response.json();
     if (!response.ok) {
-      console.error("OpenAI Responses API error:", response.status, data?.error?.message || "Unknown error");
+      console.error("Gemini API error:", response.status, data?.error?.message || "Unknown error");
       return jsonResponse({ error: "The AI service is busy right now. Please try again in a moment." }, 502);
     }
 
-    const reply = Array.isArray(data.output)
-      ? data.output
-          .filter((item: any) => item.type === "message")
-          .flatMap((item: any) => Array.isArray(item.content) ? item.content : [])
-          .filter((item: any) => item.type === "output_text" && typeof item.text === "string")
-          .map((item: any) => item.text)
+    const reply = Array.isArray(data.candidates?.[0]?.content?.parts)
+      ? data.candidates[0].content.parts
+          .filter((part: any) => typeof part.text === "string")
+          .map((part: any) => part.text)
           .join("\n")
           .trim()
       : "";
