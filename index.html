@@ -554,13 +554,15 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 body.night-purple .chat-delete-button { background:#352044; color:#f0d8ff; border-color:#bd8cff; }
 body.red-theme .chat-delete-button { background:#4b1022; color:#ffd1d9; border-color:#fb7185; }
 .chat-gif, .chat-photo { display:block; width:min(100%,320px); max-height:280px; object-fit:contain; margin-top:8px; border-radius:10px; }
-.chat-photo-preview { margin-top:10px; padding:10px; border:1px solid #d9b9a2; border-radius:10px; }
-.chat-photo-preview[hidden] { display:none; }
-.chat-photo-preview img { display:block; max-width:220px; max-height:160px; object-fit:contain; border-radius:8px; }
-body.night-purple .chat-photo-preview { border-color:#795a91; }
-body.red-theme .chat-photo-preview { border-color:#a8324e; }
+.chat-attachments-preview { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:10px; margin-top:12px; }
+.chat-attachments-preview[hidden] { display:none; }
+.chat-attachment-preview { min-width:0; padding:8px; border:1px solid #d9b9a2; border-radius:10px; }
+.chat-attachment-preview img { display:block; width:100%; height:110px; object-fit:contain; border-radius:7px; }
+.chat-attachment-preview button { margin-top:7px; padding:7px 10px; font-size:12px; }
+body.night-purple .chat-attachment-preview { border-color:#795a91; }
+body.red-theme .chat-attachment-preview { border-color:#a8324e; }
 .gif-picker { margin-top:14px; padding:14px; border:1px solid #d9b9a2; border-radius:12px; background:#fffaf4; color:#35251c; }
-.gif-picker[hidden], .chat-gif-preview[hidden] { display:none; }
+.gif-picker[hidden] { display:none; }
 .gif-picker-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
 .gif-search-row { display:flex; gap:8px; }
 .gif-search-row input { min-width:0; flex:1; }
@@ -894,17 +896,8 @@ body:not(.night-purple):not(.red-theme) .escape-game-wrap:fullscreen { backgroun
       <input id="chat-nickname" name="nickname" maxlength="20" required autocomplete="nickname" placeholder="Your nickname">
       <label for="chat-message">Message (1–300 characters)</label>
       <textarea id="chat-message" name="message" maxlength="300" placeholder="Write a friendly message..."></textarea>
-      <div class="chat-gif-preview" id="chat-gif-preview" hidden>
-        <p style="margin:0 0 8px;font-weight:bold;">GIF selected</p>
-        <img id="chat-gif-preview-image" alt="Selected GIF preview">
-        <button class="btn" type="button" id="chat-gif-remove">Remove GIF ✕</button>
-      </div>
-      <div class="chat-photo-preview" id="chat-photo-preview" hidden>
-        <p style="margin:0 0 8px;font-weight:bold;">Photo selected</p>
-        <img id="chat-photo-preview-image" alt="Selected photo preview">
-        <button class="btn" type="button" id="chat-photo-remove">Remove photo ✕</button>
-      </div>
-      <input id="chat-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="chat-attachments-preview" id="chat-attachments-preview" hidden></div>
+      <input id="chat-photo-file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
       <div class="chat-actions">
         <button class="btn" type="button" id="chat-photo-open">Photo 📷</button>
         <button class="btn" type="button" id="chat-gif-open">GIF 🎞️</button>
@@ -1358,7 +1351,35 @@ async function loadChatMessages() {
       const author = document.createElement("strong");
       author.textContent = item.nickname;
       const body = document.createElement("div");
-      if (typeof item.message === "string" && item.message.startsWith("GIF:")) {
+      if (typeof item.message === "string" && item.message.startsWith("MEDIA:")) {
+        try {
+          const mediaData = JSON.parse(item.message.slice(6));
+          if (mediaData.text) {
+            const messageText = document.createElement("p");
+            messageText.textContent = mediaData.text;
+            body.appendChild(messageText);
+          }
+          if (Array.isArray(mediaData.attachments)) {
+            mediaData.attachments.forEach(attachment => {
+              try {
+                const parsed = new URL(attachment.url);
+                const isGif = attachment.type === "GIF" && parsed.protocol === "https:" && /^media\d*\.giphy\.com$/.test(parsed.hostname);
+                const isPhoto = attachment.type === "PHOTO" && parsed.protocol === "https:" && parsed.origin === CHAT_SUPABASE_URL &&
+                  parsed.pathname.startsWith("/storage/v1/object/public/" + CHAT_PHOTO_BUCKET + "/");
+                if (!isGif && !isPhoto) return;
+                const mediaImage = document.createElement("img");
+                mediaImage.className = isGif ? "chat-gif" : "chat-photo";
+                mediaImage.src = parsed.href;
+                mediaImage.alt = isGif ? "GIF shared in chat" : "Photo shared in chat";
+                mediaImage.loading = "lazy";
+                body.appendChild(mediaImage);
+              } catch {}
+            });
+          }
+        } catch {
+          body.textContent = "Attachments unavailable.";
+        }
+      } else if (typeof item.message === "string" && item.message.startsWith("GIF:")) {
         const gifUrl = item.message.slice(4);
         try {
           const parsedGifUrl = new URL(gifUrl);
@@ -1440,44 +1461,66 @@ async function loadChatMessages() {
   }
 }
 
-/* Photo sharing uses a public, size-limited Supabase Storage bucket. */
+/* Multiple photo/GIF attachments can be sent together in one chat message. */
 const chatPhotoInput = document.getElementById("chat-photo-file");
-const chatPhotoPreview = document.getElementById("chat-photo-preview");
-const chatPhotoPreviewImage = document.getElementById("chat-photo-preview-image");
-let selectedChatPhoto = null;
-let chatPhotoPreviewUrl = "";
+const attachmentsPreview = document.getElementById("chat-attachments-preview");
+let selectedChatAttachments = [];
+const CHAT_MAX_ATTACHMENTS = 10;
 
-function clearSelectedChatPhoto() {
-  selectedChatPhoto = null;
+function renderChatAttachmentPreviews() {
+  attachmentsPreview.replaceChildren();
+  selectedChatAttachments.forEach((attachment, index) => {
+    const tile = document.createElement("div");
+    tile.className = "chat-attachment-preview";
+    const image = document.createElement("img");
+    image.src = attachment.type === "PHOTO" ? attachment.previewUrl : attachment.url;
+    image.alt = attachment.type === "PHOTO" ? "Selected photo" : "Selected GIF";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn";
+    remove.textContent = "Remove ✕";
+    remove.addEventListener("click", () => {
+      const removed = selectedChatAttachments.splice(index, 1)[0];
+      if (removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      renderChatAttachmentPreviews();
+    });
+    tile.append(image, remove);
+    attachmentsPreview.appendChild(tile);
+  });
+  attachmentsPreview.hidden = selectedChatAttachments.length === 0;
+}
+
+function clearSelectedChatAttachments() {
+  selectedChatAttachments.forEach(item => {
+    if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+  });
+  selectedChatAttachments = [];
   chatPhotoInput.value = "";
-  chatPhotoPreview.hidden = true;
-  chatPhotoPreviewImage.removeAttribute("src");
-  if (chatPhotoPreviewUrl) URL.revokeObjectURL(chatPhotoPreviewUrl);
-  chatPhotoPreviewUrl = "";
+  renderChatAttachmentPreviews();
 }
 
 document.getElementById("chat-photo-open").addEventListener("click", () => chatPhotoInput.click());
-document.getElementById("chat-photo-remove").addEventListener("click", clearSelectedChatPhoto);
 chatPhotoInput.addEventListener("change", () => {
-  const file = chatPhotoInput.files && chatPhotoInput.files[0];
-  if (!file) return;
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    document.getElementById("chat-status").textContent = "Please choose a JPG, PNG, or WebP photo.";
-    clearSelectedChatPhoto();
+  const files = Array.from(chatPhotoInput.files || []);
+  if (selectedChatAttachments.length + files.length > CHAT_MAX_ATTACHMENTS) {
+    document.getElementById("chat-status").textContent = "You can attach up to 10 photos and GIFs in one message.";
+    chatPhotoInput.value = "";
     return;
   }
-  if (file.size > CHAT_MAX_PHOTO_SIZE) {
-    document.getElementById("chat-status").textContent = "Please choose a photo smaller than 3 MB.";
-    clearSelectedChatPhoto();
-    return;
+  for (const file of files) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      document.getElementById("chat-status").textContent = "Please choose JPG, PNG, or WebP photos.";
+      continue;
+    }
+    if (file.size > CHAT_MAX_PHOTO_SIZE) {
+      document.getElementById("chat-status").textContent = "Each photo must be 10 MB or smaller.";
+      continue;
+    }
+    selectedChatAttachments.push({ type: "PHOTO", file, previewUrl: URL.createObjectURL(file) });
   }
-  if (selectedGifUrl) clearSelectedGif();
-  selectedChatPhoto = file;
-  if (chatPhotoPreviewUrl) URL.revokeObjectURL(chatPhotoPreviewUrl);
-  chatPhotoPreviewUrl = URL.createObjectURL(file);
-  chatPhotoPreviewImage.src = chatPhotoPreviewUrl;
-  chatPhotoPreview.hidden = false;
-  document.getElementById("chat-status").textContent = "Photo ready to send 📷";
+  chatPhotoInput.value = "";
+  renderChatAttachmentPreviews();
+  if (selectedChatAttachments.length) document.getElementById("chat-status").textContent = "Attachments ready! Add more photos or GIFs, then send. 📷";
 });
 
 async function uploadChatPhoto(file) {
@@ -1486,11 +1529,7 @@ async function uploadChatPhoto(file) {
   const uploadUrl = CHAT_SUPABASE_URL + "/storage/v1/object/" + CHAT_PHOTO_BUCKET + "/" + fileName;
   const response = await fetch(uploadUrl, {
     method: "POST",
-    headers: {
-      "apikey": CHAT_PUBLISHABLE_KEY,
-      "Content-Type": file.type,
-      "x-upsert": "false"
-    },
+    headers: { "apikey": CHAT_PUBLISHABLE_KEY, "Content-Type": file.type, "x-upsert": "false" },
     body: file
   });
   if (!response.ok) {
@@ -1506,15 +1545,7 @@ const gifPicker = document.getElementById("gif-picker");
 const gifSearchInput = document.getElementById("gif-search");
 const gifResults = document.getElementById("gif-results");
 const gifPickerStatus = document.getElementById("gif-picker-status");
-const chatGifPreview = document.getElementById("chat-gif-preview");
-const chatGifPreviewImage = document.getElementById("chat-gif-preview-image");
 let selectedGifUrl = "";
-
-function clearSelectedGif() {
-  selectedGifUrl = "";
-  chatGifPreview.hidden = true;
-  chatGifPreviewImage.removeAttribute("src");
-}
 
 async function loadGiphyResults(query = "") {
   gifPickerStatus.textContent = query ? "Searching GIFs…" : "Loading popular GIFs…";
@@ -1552,11 +1583,13 @@ async function loadGiphyResults(query = "") {
       image.loading = "lazy";
       choice.appendChild(image);
       choice.addEventListener("click", () => {
-        selectedGifUrl = parsed.href;
-        chatGifPreviewImage.src = selectedGifUrl;
-        chatGifPreview.hidden = false;
-        gifPicker.hidden = true;
-        document.getElementById("chat-status").textContent = "GIF selected! Tap Send message to share it. 🎉";
+        if (selectedChatAttachments.length >= CHAT_MAX_ATTACHMENTS) {
+          document.getElementById("chat-status").textContent = "You can attach up to 10 photos and GIFs in one message.";
+          return;
+        }
+        selectedChatAttachments.push({ type: "GIF", url: parsed.href });
+        renderChatAttachmentPreviews();
+        document.getElementById("chat-status").textContent = "GIF added! Choose more, or add photos too. 🎉";
       });
       gifResults.appendChild(choice);
     });
@@ -1587,7 +1620,6 @@ gifSearchInput.addEventListener("keydown", event => {
     if (query) loadGiphyResults(query);
   }
 });
-document.getElementById("chat-gif-remove").addEventListener("click", clearSelectedGif);
 
 document.getElementById("public-chat-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -1597,22 +1629,29 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
   const status = document.getElementById("chat-status");
   const nickname = nicknameInput.value.trim();
   const message = messageInput.value.trim();
-  if (!nickname || nickname.length > 20 || (!message && !selectedGifUrl && !selectedChatPhoto) || message.length > 300) {
+  if (!nickname || nickname.length > 20 || (!message && !selectedChatAttachments.length) || message.length > 300) {
     status.textContent = "Please enter a nickname and a message, photo, or GIF.";
     return;
   }
-  if (selectedGifUrl && selectedChatPhoto) {
-    status.textContent = "Please send one photo or one GIF at a time.";
+  if (selectedChatAttachments.length > CHAT_MAX_ATTACHMENTS) {
+    status.textContent = "You can attach up to 10 photos and GIFs in one message.";
     return;
   }
   sendButton.disabled = true;
-  status.textContent = selectedChatPhoto ? "Uploading your photo…" : "Sending your message…";
+  status.textContent = selectedChatAttachments.some(item => item.type === "PHOTO") ? "Uploading your attachments…" : "Sending your message…";
   try {
-    const messageToSend = selectedGifUrl
-      ? "GIF:" + selectedGifUrl
-      : selectedChatPhoto
-        ? "PHOTO:" + await uploadChatPhoto(selectedChatPhoto)
-        : message;
+    let messageToSend = message;
+    if (selectedChatAttachments.length) {
+      const media = [];
+      for (const attachment of selectedChatAttachments) {
+        if (attachment.type === "PHOTO") {
+          media.push({ type: "PHOTO", url: await uploadChatPhoto(attachment.file) });
+        } else {
+          media.push({ type: "GIF", url: attachment.url });
+        }
+      }
+      messageToSend = "MEDIA:" + JSON.stringify({ text: message, attachments: media });
+    }
     const response = await fetch(CHAT_FUNCTION_URL, {
       method: "POST",
       headers: chatHeaders(),
@@ -1621,8 +1660,7 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent (" + response.status + ").");
     messageInput.value = "";
-    clearSelectedGif();
-    clearSelectedChatPhoto();
+    clearSelectedChatAttachments();
     status.textContent = "Message sent! 🎉";
     await loadChatMessages();
   } catch (error) {
