@@ -478,6 +478,61 @@ body.night-purple .chat-panel input,body.night-purple .chat-panel textarea { bac
 body.night-purple .chat-message { background:#302244; border-color:#71518a; }
 body.night-purple .chat-message time { color:#cbb6dc; }
 
+
+/* Granny game daytime UI: keep the whole game bright in the light theme */
+body:not(.night-purple) .escape-game-wrap {
+  background:linear-gradient(145deg,#fff8e9,#eadfc9);
+  color:#342719;
+  border:1px solid #c5a77b;
+  box-shadow:0 12px 30px #6b4c2b22;
+}
+body:not(.night-purple) .escape-game-wrap h3 {
+  color:#70421f;
+  text-shadow:none;
+}
+body:not(.night-purple) .escape-game-wrap .game-tagline,
+body:not(.night-purple) .escape-help {
+  color:#66513a;
+}
+body:not(.night-purple) .escape-hud { color:#60401e; }
+body:not(.night-purple) .escape-hud span {
+  background:#fff1d5;
+  color:#60401e;
+  border:1px solid #d9bd8d;
+  box-shadow:none;
+}
+body:not(.night-purple) .escape-controls button {
+  background:linear-gradient(145deg,#d9bd8d,#c49b62);
+  color:#342719;
+  border:1px solid #a77e49;
+  box-shadow:0 3px 9px #60401e22;
+}
+body:not(.night-purple) .escape-controls button:hover { background:#ead5ad; }
+body:not(.night-purple) #escape3d {
+  background:#d9c8a9;
+  border:1px solid #b99a6b;
+  box-shadow:0 5px 16px #60401e22;
+}
+body:not(.night-purple) .escape-log {
+  background:#fff3dc;
+  color:#60401e;
+  border:1px solid #d9bd8d;
+}
+body:not(.night-purple) .roblox-joystick {
+  background:#806b4c66;
+  border-color:#fff9;
+}
+body:not(.night-purple) .roblox-joystick-knob {
+  background:linear-gradient(145deg,#fff,#dfd0b4);
+  border-color:#fff;
+}
+body:not(.night-purple) .roblox-jump {
+  background:linear-gradient(145deg,#ffe6a3,#d8a34e);
+  color:#50340e;
+  border-color:#fff4d6;
+}
+body:not(.night-purple) .escape-game-wrap:fullscreen { background:#f4ead7; }
+
 </style>
 </head>
 
