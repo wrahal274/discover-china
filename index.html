@@ -564,9 +564,9 @@ body.red-theme .chat-photo-preview { border-color:#a8324e; }
 .gif-picker-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
 .gif-search-row { display:flex; gap:8px; }
 .gif-search-row input { min-width:0; flex:1; }
-.gif-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; max-height:310px; overflow:auto; }
-.gif-result { padding:4px; border:1px solid #ddd; border-radius:9px; background:#fff; cursor:pointer; }
-.gif-result img { display:block; width:100%; height:105px; object-fit:cover; border-radius:6px; }
+.gif-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; max-height:none; overflow:visible; align-items:stretch; }
+.gif-result { display:flex; min-width:0; min-height:124px; padding:5px; border:1px solid #ddd; border-radius:10px; background:#fff; cursor:pointer; align-items:center; justify-content:center; }
+.gif-result img { display:block; width:100%; height:120px; object-fit:contain; border-radius:7px; background:#f1f1f1; }
 .gif-result:focus-visible, .gif-result:hover { outline:3px solid #a855f7; }
 .gif-attribution { margin:10px 0 0; font-size:12px; text-align:right; }
 .chat-gif-preview { margin-top:10px; padding:10px; border:1px solid #d9b9a2; border-radius:10px; }
@@ -579,7 +579,8 @@ body.red-theme .gif-picker { background:#18070d; color:#ffe8ec; border-color:#a8
 body.red-theme .gif-picker input { background:#18070d; color:#fff; border-color:#a8324e; }
 body.red-theme .gif-result { background:#2a0b16; border-color:#a8324e; }
 body.red-theme .chat-gif-preview { border-color:#a8324e; }
-@media(max-width:480px) { .gif-search-row { flex-direction:column; } .gif-results { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .gif-search-row { flex-direction:column; } .gif-results { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .gif-result { min-height:112px; } .gif-result img { height:108px; } }
+@media(min-width:900px) { .gif-results { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 body.night-purple #community-chat { background:linear-gradient(135deg,#211536,#30204a); }
 body.night-purple .chat-panel { background:#211832; border:1px solid #a77bd055; color:#f6edff; }
 body.night-purple .chat-panel label,body.night-purple .chat-message strong,body.night-purple .chat-status { color:#e7caff; }
