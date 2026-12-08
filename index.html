@@ -645,6 +645,75 @@ body:not(.night-purple):not(.red-theme) .roblox-jump {
 }
 body:not(.night-purple):not(.red-theme) .escape-game-wrap:fullscreen { background:#f4ead7; }
 
+
+/* Discover China AI assistant */
+.ai-launcher {
+  position:fixed; left:20px; bottom:20px; z-index:1002;
+  border:0; border-radius:999px; padding:14px 19px;
+  background:linear-gradient(120deg,#a80000,#d43b22); color:#fff;
+  font-weight:800; font-size:15px; cursor:pointer;
+  box-shadow:0 6px 22px #0004;
+}
+.ai-launcher:hover { transform:translateY(-2px); }
+.ai-panel {
+  position:fixed; left:20px; bottom:82px; z-index:1002;
+  width:min(390px,calc(100vw - 28px)); height:min(560px,calc(100dvh - 115px));
+  display:flex; flex-direction:column; overflow:hidden;
+  border:1px solid #d9b9a2; border-radius:20px;
+  background:#fffaf4; color:#35251c; box-shadow:0 12px 42px #0005;
+}
+.ai-panel[hidden] { display:none; }
+.ai-topbar {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 16px; color:white; background:linear-gradient(110deg,#850000,#c52c22);
+}
+.ai-topbar strong { font-size:17px; }
+.ai-close {
+  border:0; border-radius:9px; padding:7px 10px; cursor:pointer;
+  color:#fff; background:#ffffff2b; font-size:18px;
+}
+.ai-subtitle { padding:9px 14px; font-size:12px; line-height:1.4; background:#fff0dc; }
+.ai-messages {
+  flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column;
+  gap:10px; padding:14px;
+}
+.ai-bubble {
+  max-width:88%; padding:10px 12px; border-radius:14px;
+  line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.ai-bubble.bot { align-self:flex-start; background:#f2e5d8; border-bottom-left-radius:4px; }
+.ai-bubble.user { align-self:flex-end; color:#fff; background:#a80000; border-bottom-right-radius:4px; }
+.ai-compose { display:flex; gap:8px; padding:12px; border-top:1px solid #ead8c8; }
+.ai-compose input {
+  min-width:0; flex:1; padding:12px; border:1px solid #d9b9a2;
+  border-radius:12px; font:inherit; color:#35251c; background:white;
+}
+.ai-compose button {
+  border:0; border-radius:12px; padding:0 15px; font-weight:bold;
+  color:#fff; background:#a80000; cursor:pointer;
+}
+.ai-compose button:disabled { opacity:.55; cursor:wait; }
+body.night-purple .ai-panel { background:#1b1230; color:#f6edff; border-color:#795a91; }
+body.night-purple .ai-topbar { background:linear-gradient(110deg,#352052,#7541a3); }
+body.night-purple .ai-subtitle { background:#2b1b42; color:#e9d5ff; }
+body.night-purple .ai-bubble.bot { background:#352448; color:#f6edff; }
+body.night-purple .ai-bubble.user { background:#8051b5; color:white; }
+body.night-purple .ai-compose { border-color:#563c70; }
+body.night-purple .ai-compose input { background:#160f25; color:white; border-color:#795a91; }
+body.night-purple .ai-compose button { background:#8051b5; }
+body.red-theme .ai-panel { background:#1c0910; color:#ffe8ec; border-color:#a8324e; }
+body.red-theme .ai-topbar { background:linear-gradient(110deg,#510d20,#a51f40); }
+body.red-theme .ai-subtitle { background:#35101d; color:#ffd1d9; }
+body.red-theme .ai-bubble.bot { background:#451323; color:#ffe8ec; }
+body.red-theme .ai-bubble.user { background:#a51f40; color:white; }
+body.red-theme .ai-compose { border-color:#652038; }
+body.red-theme .ai-compose input { background:#18070d; color:white; border-color:#a8324e; }
+body.red-theme .ai-compose button { background:#a51f40; }
+@media(max-width:600px) {
+  .ai-launcher { left:12px; bottom:12px; padding:12px 15px; }
+  .ai-panel { left:10px; bottom:70px; width:calc(100vw - 20px); height:min(570px,calc(100dvh - 90px)); }
+}
+
 </style>
 </head>
 
@@ -940,6 +1009,24 @@ body:not(.night-purple):not(.red-theme) .escape-game-wrap:fullscreen { backgroun
 
   <div id="message"></div>
 </section>
+
+
+<!-- FLOATING AI ASSISTANT -->
+<div class="ai-panel" id="ai-panel" role="dialog" aria-label="AI Assistant" aria-modal="false" hidden>
+  <div class="ai-topbar">
+    <strong>✨ Discover AI</strong>
+    <button class="ai-close" id="ai-close" type="button" aria-label="Close assistant">✕</button>
+  </div>
+  <p class="ai-subtitle">Ask me about anything! Please don't share passwords, private details, or personal information.</p>
+  <div class="ai-messages" id="ai-messages" aria-live="polite">
+    <div class="ai-bubble bot">Hi! 👋 I'm Discover AI. Ask me anything, and let's explore ideas together!</div>
+  </div>
+  <form class="ai-compose" id="ai-form">
+    <input id="ai-input" type="text" maxlength="1000" autocomplete="off" placeholder="Ask me anything..." aria-label="Your message" required>
+    <button id="ai-send" type="submit">Send</button>
+  </form>
+</div>
+<button class="ai-launcher" id="ai-open" type="button" aria-controls="ai-panel" aria-expanded="false">🤖 Ask AI</button>
 
 <!-- NIGHT THEME CONTROL -->
 <button id="theme-toggle" class="btn" type="button" onclick="toggleNightTheme()" aria-pressed="false">
@@ -1674,6 +1761,71 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
 });
 document.getElementById("chat-refresh").addEventListener("click", loadChatMessages);
 loadChatMessages();
+
+
+
+/* Discover AI assistant frontend. The server function keeps the AI secret key private. */
+const DISCOVER_AI_FUNCTION_URL = CHAT_SUPABASE_URL + "/functions/v1/ai-assistant";
+const aiPanel = document.getElementById("ai-panel");
+const aiOpen = document.getElementById("ai-open");
+const aiClose = document.getElementById("ai-close");
+const aiForm = document.getElementById("ai-form");
+const aiInput = document.getElementById("ai-input");
+const aiMessages = document.getElementById("ai-messages");
+const aiSend = document.getElementById("ai-send");
+const aiHistory = [];
+
+function addAiBubble(text, role) {
+  const bubble = document.createElement("div");
+  bubble.className = "ai-bubble " + (role === "user" ? "user" : "bot");
+  bubble.textContent = text;
+  aiMessages.appendChild(bubble);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+  return bubble;
+}
+
+aiOpen.addEventListener("click", () => {
+  aiPanel.hidden = false;
+  aiOpen.setAttribute("aria-expanded", "true");
+  aiInput.focus();
+});
+function closeAiPanel() {
+  aiPanel.hidden = true;
+  aiOpen.setAttribute("aria-expanded", "false");
+}
+aiClose.addEventListener("click", closeAiPanel);
+
+aiForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const message = aiInput.value.trim();
+  if (!message || message.length > 1000 || aiSend.disabled) return;
+  addAiBubble(message, "user");
+  aiInput.value = "";
+  aiSend.disabled = true;
+  aiSend.textContent = "…";
+  const pending = addAiBubble("Thinking… 💭", "bot");
+  try {
+    const response = await fetch(DISCOVER_AI_FUNCTION_URL, {
+      method: "POST",
+      headers: chatHeaders(),
+      body: JSON.stringify({ message, history: aiHistory.slice(-10) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || typeof result.reply !== "string" || !result.reply.trim()) {
+      throw new Error(result.error || "The AI assistant is not connected yet. Please try again later.");
+    }
+    pending.textContent = result.reply;
+    aiHistory.push({ role: "user", content: message }, { role: "assistant", content: result.reply });
+    if (aiHistory.length > 20) aiHistory.splice(0, aiHistory.length - 20);
+    aiMessages.scrollTop = aiMessages.scrollHeight;
+  } catch (error) {
+    pending.textContent = error.message || "Sorry, I couldn't answer just now. Please try again.";
+  } finally {
+    aiSend.disabled = false;
+    aiSend.textContent = "Send";
+    aiInput.focus();
+  }
+});
 
 
 function showMessage() {
