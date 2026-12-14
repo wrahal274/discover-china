@@ -1234,7 +1234,7 @@ function escapeSetDifficulty(mode) {
   document.querySelectorAll(".escape-difficulty-btn").forEach(button => {
     const selected = button.dataset.difficulty === mode;
     button.setAttribute("aria-pressed", String(selected));
-    button.style.outline = selected ? "3px solid #f5c542" : "none";
+    button.style.outline = "none";
     button.style.fontWeight = selected ? "700" : "500";
   });
   const info = document.getElementById("escape-difficulty-info");
