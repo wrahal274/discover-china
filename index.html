@@ -733,6 +733,42 @@ body.red-theme .ai-launcher:hover {
   .ai-panel { left:10px; bottom:70px; width:calc(100vw - 20px); height:min(570px,calc(100dvh - 90px)); }
 }
 
+
+/* Granny difficulty buttons: match each site theme */
+.escape-difficulty { position:relative; z-index:1; }
+.escape-difficulty-btn {
+  appearance:none; border:1px solid #c29a59; border-radius:999px;
+  padding:10px 19px; min-width:105px; font:700 14px inherit;
+  letter-spacing:.2px; cursor:pointer; color:#f8e8d0;
+  background:linear-gradient(145deg,#352039,#17101d);
+  box-shadow:0 4px 14px #0005; transition:transform .16s,box-shadow .16s,background .16s;
+}
+.escape-difficulty-btn:hover { transform:translateY(-2px); box-shadow:0 6px 18px #0007; }
+.escape-difficulty-btn[aria-pressed="true"] {
+  color:#2b1018; background:linear-gradient(110deg,#f5d58a,#d6a64e);
+  border-color:#ffe5a8; box-shadow:0 0 0 2px #f5d58a55,0 5px 18px #d6a64e55;
+}
+body.red-theme .escape-difficulty-btn {
+  color:#ffe8ec; background:linear-gradient(145deg,#641329,#310a18);
+  border-color:#a8324e;
+}
+body.red-theme .escape-difficulty-btn[aria-pressed="true"] {
+  color:#3b0c1c; background:linear-gradient(110deg,#ffd1d9,#fb7185);
+  border-color:#ffe0e6; box-shadow:0 0 0 2px #fb718555,0 5px 18px #e11d4855;
+}
+body.night-purple .escape-difficulty-btn {
+  color:#f6edff; background:linear-gradient(145deg,#49315f,#211832);
+  border-color:#a77bd0;
+}
+body.night-purple .escape-difficulty-btn[aria-pressed="true"] {
+  color:#24123d; background:linear-gradient(110deg,#ead7ff,#b78be8);
+  border-color:#f6eaff; box-shadow:0 0 0 2px #c084fc55,0 5px 18px #a855f755;
+}
+@media(max-width:480px) {
+  .escape-difficulty { gap:7px !important; }
+  .escape-difficulty-btn { flex:1 1 calc(50% - 7px); min-width:0; padding:10px 8px; }
+}
+
 </style>
 </head>
 
