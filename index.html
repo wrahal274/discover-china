@@ -770,6 +770,20 @@ body.night-purple .escape-difficulty-btn[aria-pressed="true"] {
 }
 
 
+
+/* Theme-specific selected difficulty borders and glow */
+body:not(.night-purple):not(.red-theme) .escape-game-wrap .escape-difficulty .escape-difficulty-btn[aria-pressed="true"] {
+  border: 3px solid #d6a64e !important;
+  box-shadow: 0 0 0 2px #d6a64e44, 0 5px 18px #d6a64e33 !important;
+}
+body.night-purple .escape-game-wrap .escape-difficulty .escape-difficulty-btn[aria-pressed="true"] {
+  border: 3px solid #c084fc !important;
+  box-shadow: 0 0 0 2px #c084fc55, 0 5px 18px #a855f755 !important;
+}
+body.red-theme .escape-game-wrap .escape-difficulty .escape-difficulty-btn[aria-pressed="true"] {
+  border: 3px solid #fb7185 !important;
+  box-shadow: 0 0 0 2px #fb718555, 0 5px 18px #e11d4855 !important;
+}
 </style>
 </head>
 
