@@ -878,6 +878,13 @@ body.red-theme .ai-launcher:hover {
   <div class="escape-game-wrap">
     <h3>🏚️ Granny's House</h3>
     <p class="game-tagline">🔑 Find 3 keys • 🚪 Unlock the exit • 👵 Stay out of Granny's way</p>
+    <div class="escape-difficulty" role="group" aria-label="Choose difficulty" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;">
+      <button type="button" class="escape-difficulty-btn" data-difficulty="easy">🟢 Easy</button>
+      <button type="button" class="escape-difficulty-btn" data-difficulty="normal" aria-pressed="true">🔵 Normal</button>
+      <button type="button" class="escape-difficulty-btn" data-difficulty="hard">🟠 Hard</button>
+      <button type="button" class="escape-difficulty-btn" data-difficulty="extreme">🔴 Extreme</button>
+    </div>
+    <p id="escape-difficulty-info" style="text-align:center;margin:4px 0 12px;">Normal mode: balanced challenge.</p>
     <div class="escape-hud"><span id="escape-keys">🗝️ Keys: 0/3</span><span id="escape-status">👵 Granny: roaming</span><span id="escape-time">⏱️ 0:00</span></div>
     <div class="escape-stage">
       <canvas id="escape3d" tabindex="0" aria-label="3D first-person escape game. Use the on-screen joystick to move and jump button to jump."></canvas>
@@ -1163,6 +1170,26 @@ let escapeAmbientLight, escapeSunLight, escapeFloor, escapeCeiling;
 let escapeKeys3D = [], escapeWalls = [], escapeHeld = {}, escapeRunning = false, escapeWon = false, escapeLost = false;
 let escapeCollected = 0, escapeStart = 0, escapeLastTime = 0, escapeHideUntil = 0, escapeYaw = 0, escapePitch = 0, escapeTouch = null;
 let escapeJoystick = {x:0,y:0}, escapeJumpUntil = 0;
+let escapeDifficulty = "normal";
+const escapeDifficultySettings = {
+  easy: {player:4.8, grannyFar:0.75, grannyNear:1.2, hide:6500, label:"Easy mode: slower Granny and longer hiding time."},
+  normal: {player:4.1, grannyFar:1.15, grannyNear:1.8, hide:4500, label:"Normal mode: balanced challenge."},
+  hard: {player:4.1, grannyFar:1.65, grannyNear:2.25, hide:3200, label:"Hard mode: Granny moves faster and hiding time is shorter."},
+  extreme: {player:4.35, grannyFar:2.15, grannyNear:2.8, hide:2000, label:"Extreme mode: very fast Granny and very short hiding time!"}
+};
+function escapeSetDifficulty(mode) {
+  if (!escapeDifficultySettings[mode]) return;
+  escapeDifficulty = mode;
+  document.querySelectorAll(".escape-difficulty-btn").forEach(button => {
+    const selected = button.dataset.difficulty === mode;
+    button.setAttribute("aria-pressed", String(selected));
+    button.style.outline = selected ? "3px solid #f5c542" : "none";
+    button.style.fontWeight = selected ? "700" : "500";
+  });
+  const info = document.getElementById("escape-difficulty-info");
+  if (info) info.textContent = escapeDifficultySettings[mode].label + " Starting a new round…";
+  if (escapeScene) escapeRestart3D();
+}
 const escapeCanvas = document.getElementById("escape3d");
 function escapeText(message) { document.getElementById("escape-log").textContent = message; }
 function escapeHud() {
@@ -1303,7 +1330,7 @@ function escapeAnimate() {
   if (Math.abs(escapeJoystick.y)>.08) move.addScaledVector(forward,-escapeJoystick.y);
   if (Math.abs(escapeJoystick.x)>.08) move.addScaledVector(right,escapeJoystick.x);
   if (move.lengthSq()) {
-    move.normalize().multiplyScalar(4.1*dt);
+    move.normalize().multiplyScalar(escapeDifficultySettings[escapeDifficulty].player*dt);
     const nx=escapeCamera.position.x+move.x,nz=escapeCamera.position.z+move.z;
     if (!escapeBlocked(nx,escapeCamera.position.z)) escapeCamera.position.x=nx;
     if (!escapeBlocked(escapeCamera.position.x,nz)) escapeCamera.position.z=nz;
@@ -1320,7 +1347,7 @@ function escapeAnimate() {
   if (Date.now()>escapeHideUntil) {
     const dx=escapeCamera.position.x-escapeGranny.position.x,dz=escapeCamera.position.z-escapeGranny.position.z;
     const dist=Math.hypot(dx,dz);
-    if (dist>1.25) {const speed=dist<4?1.8:1.15;const gx=escapeGranny.position.x+dx/dist*speed*dt,gz=escapeGranny.position.z+dz/dist*speed*dt;if(!escapeBlocked(gx,escapeGranny.position.z))escapeGranny.position.x=gx;if(!escapeBlocked(escapeGranny.position.x,gz))escapeGranny.position.z=gz;escapeGranny.rotation.y=Math.atan2(dx,dz);}
+    if (dist>1.25) {const settings=escapeDifficultySettings[escapeDifficulty];const speed=dist<4?settings.grannyNear:settings.grannyFar;const gx=escapeGranny.position.x+dx/dist*speed*dt,gz=escapeGranny.position.z+dz/dist*speed*dt;if(!escapeBlocked(gx,escapeGranny.position.z))escapeGranny.position.x=gx;if(!escapeBlocked(escapeGranny.position.x,gz))escapeGranny.position.z=gz;escapeGranny.rotation.y=Math.atan2(dx,dz);}
     if (dist<1.15) {escapeEnd(false);}
   }
   if (escapeCollected===3 && escapeCamera.position.z>10.4 && Math.abs(escapeCamera.position.x)<1.35) escapeEnd(true);
@@ -1337,8 +1364,10 @@ function escapeRestart3D() {
 }
 function escapeHide3D() {
   if (!escapeRunning) return;
-  escapeHideUntil=Date.now()+4500;escapeGranny.position.x+=2.2;escapeGranny.position.z+=1.7;escapeHud();escapeText("🤫 You slipped into a hiding spot. Granny will lose track of you for a few seconds!");
+  escapeHideUntil=Date.now()+escapeDifficultySettings[escapeDifficulty].hide;escapeGranny.position.x+=2.2;escapeGranny.position.z+=1.7;escapeHud();escapeText("🤫 You slipped into a hiding spot. Granny will lose track of you for a few seconds!");
 }
+document.querySelectorAll(".escape-difficulty-btn").forEach(button => button.addEventListener("click", () => escapeSetDifficulty(button.dataset.difficulty)));
+escapeSetDifficulty("normal");
 escapeCanvas.addEventListener("click",()=>{if(escapeCanvas.requestPointerLock && window.matchMedia("(pointer:fine)").matches) escapeCanvas.requestPointerLock();escapeCanvas.focus();});
 /* Roblox-style virtual thumbstick and jump button */
 (function setupRobloxTouchControls(){
