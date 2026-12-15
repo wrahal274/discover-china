@@ -771,6 +771,19 @@ body.night-purple .escape-difficulty-btn[aria-pressed="true"] {
 
 
 
+
+/* Remove borders and outlines from all Granny difficulty buttons. */
+.escape-difficulty-btn,
+.escape-difficulty-btn[aria-pressed="true"],
+body.night-purple .escape-difficulty-btn,
+body.night-purple .escape-difficulty-btn[aria-pressed="true"],
+body.red-theme .escape-difficulty-btn,
+body.red-theme .escape-difficulty-btn[aria-pressed="true"] {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 /* Theme-specific selected difficulty borders and glow */
 body:not(.night-purple):not(.red-theme) .escape-game-wrap .escape-difficulty .escape-difficulty-btn[aria-pressed="true"] {
   border: 3px solid #d6a64e !important;
