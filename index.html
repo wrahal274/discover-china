@@ -799,166 +799,123 @@ body.red-theme .escape-game-wrap .escape-difficulty .escape-difficulty-btn[aria-
 }
 
 
-/* 🎄 CHRISTMAS TAKEOVER — Discover China holiday edition */
-body.christmas-theme {
-  --xmas-red: #b51f35;
-  --xmas-green: #075b3b;
-  --xmas-deep: #063b2b;
-  --xmas-gold: #f6cf70;
-  background:
-    radial-gradient(ellipse at 10% 5%, #fff0c2 0%, transparent 30%),
-    radial-gradient(ellipse at 90% 35%, #d8f4e4 0%, transparent 34%),
-    linear-gradient(145deg, #f8fff9, #e7f5ec 55%, #fff7e7);
-  color: #173b2b;
-  background-attachment: fixed;
+
+/* 🎄 FESTIVE SITE-WIDE DECOR — stays on in every colour theme */
+:root {
+  --festive-red:#bd263c;
+  --festive-green:#08764b;
+  --festive-gold:#f2c96d;
 }
-body.christmas-theme > *:not(.dreamy-sun-scene) { position: relative; z-index: 1; }
-body.christmas-theme .dreamy-sun-scene { display:none; }
-body.christmas-theme::before,
-body.christmas-theme::after {
+body::before, body::after {
   content:"";
   position:fixed;
-  inset:-12vh 0 0;
-  z-index:2;
+  inset:0;
   pointer-events:none;
-  background-repeat:repeat;
+  z-index:50;
 }
-body.christmas-theme::before {
-  opacity:.72;
+body::before {
+  opacity:.38;
   background-image:
-    radial-gradient(3px 3px at 35px 45px,#fff 55%,transparent 65%),
-    radial-gradient(2px 2px at 115px 135px,#fff 55%,transparent 65%),
-    radial-gradient(4px 4px at 195px 75px,#fff 55%,transparent 65%),
-    radial-gradient(2px 2px at 265px 185px,#fff 55%,transparent 65%);
-  background-size:300px 230px;
-  animation:xmas-snow-fall 16s linear infinite;
+    radial-gradient(3px 3px at 8% 12%,#fff 55%,transparent 70%),
+    radial-gradient(2px 2px at 24% 38%,#fff 55%,transparent 70%),
+    radial-gradient(3px 3px at 47% 8%,#fff 55%,transparent 70%),
+    radial-gradient(2px 2px at 69% 29%,#fff 55%,transparent 70%),
+    radial-gradient(3px 3px at 88% 18%,#fff 55%,transparent 70%),
+    radial-gradient(2px 2px at 95% 72%,#fff 55%,transparent 70%);
+  background-size:240px 220px;
+  animation:festive-snow 22s linear infinite;
 }
-body.christmas-theme::after {
-  opacity:.42;
+body::after {
+  opacity:.22;
   background-image:
-    radial-gradient(2px 2px at 65px 95px,#d9f4ff 55%,transparent 65%),
-    radial-gradient(3px 3px at 175px 35px,#fff 55%,transparent 65%),
-    radial-gradient(2px 2px at 245px 155px,#fff 55%,transparent 65%);
-  background-size:270px 200px;
-  animation:xmas-snow-fall 24s linear infinite reverse;
+    radial-gradient(2px 2px at 18% 20%,#d9f5ff 55%,transparent 70%),
+    radial-gradient(3px 3px at 58% 56%,#fff 55%,transparent 70%),
+    radial-gradient(2px 2px at 82% 82%,#fff 55%,transparent 70%);
+  background-size:310px 270px;
+  animation:festive-snow 30s linear infinite reverse;
 }
-@keyframes xmas-snow-fall {
-  from { transform:translate3d(0,-8vh,0); }
-  to { transform:translate3d(35px,110vh,0); }
+@keyframes festive-snow {
+  from { background-position:0 -220px; }
+  to { background-position:80px 100vh; }
 }
-body.christmas-theme header {
+body header {
+  border-bottom:3px solid var(--festive-gold);
+  box-shadow:0 7px 24px #0002,0 3px 0 #08764b;
   position:relative;
-  background:linear-gradient(110deg,#06452f,#087348 52%,#075137);
-  border-bottom:4px solid var(--xmas-gold);
-  box-shadow:0 9px 30px #06452f33;
 }
-body.christmas-theme header::after {
-  content:"✨ 🔴 🟡 🟢 ✨ 🔴 🟡 🟢 ✨";
+body header::after {
+  content:"✦  🔴  ✦  🟡  ✦  🟢  ✦  🔴  ✦  🟡  ✦  🟢  ✦";
+  display:block;
   position:absolute;
-  left:0; right:0; bottom:-19px;
-  height:17px;
+  left:0; right:0; bottom:-18px;
+  height:15px;
   overflow:hidden;
   text-align:center;
-  letter-spacing:clamp(2px,2vw,16px);
-  font-size:13px;
-  line-height:17px;
   white-space:nowrap;
-  filter:drop-shadow(0 2px 3px #183b2b55);
+  font-size:12px;
+  letter-spacing:clamp(2px,1.5vw,12px);
+  line-height:15px;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 4px #0005);
+  z-index:4;
+}
+body .hero {
+  position:relative;
+  overflow:hidden;
+}
+body .hero::after {
+  content:"🎄  MERRY CHRISTMAS  ✨  SEASON OF MAGIC  🎁";
+  display:block;
+  width:max-content;
+  max-width:90%;
+  margin:26px auto 0;
+  padding:10px 22px;
+  border:1px solid #f2c96d99;
+  border-radius:30px;
+  background:linear-gradient(100deg,#08764bdf,#a51f35df);
+  color:#fff8e7;
+  font-weight:800;
+  letter-spacing:1px;
+  text-shadow:0 2px 5px #0006;
+  box-shadow:0 5px 22px #0003,0 0 18px #f2c96d55;
+}
+body section h2::after {
+  content:"  ✨";
+  color:#d7a943;
+}
+body .card {
+  position:relative;
+  overflow:hidden;
+  border-top:3px solid #08764b;
+  box-shadow:0 9px 25px #0002,0 0 0 1px #d6b65c55;
+}
+body .card::after {
+  content:"❄";
+  position:absolute;
+  top:8px; right:12px;
+  color:#f2c96d;
+  font-size:23px;
+  text-shadow:0 1px 5px #0008;
   pointer-events:none;
 }
-body.christmas-theme .logo { text-shadow:0 2px 12px #f6cf7080; }
-body.christmas-theme nav a:hover { color:#ffe19a; text-shadow:0 0 12px #ffe19a; }
-body.christmas-theme .hero {
+body .btn, body button {
+  accent-color:#08764b;
+}
+body footer {
+  border-top:4px solid #f2c96d;
   position:relative;
-  min-height:620px;
-  background:
-    linear-gradient(135deg,#052f20d9,#0b6747b8 48%,#8e172bb0),
-    url("https://images.unsplash.com/photo-1543589077-47d81606c1bf?w=1800")
-    center/cover;
-  box-shadow:inset 0 0 100px #052f2088;
-  border-bottom:8px solid #f6cf70;
 }
-body.christmas-theme .hero h1 {
-  color:#fffdf4;
-  text-shadow:0 4px 5px #062d20,0 0 24px #f6cf70aa;
-}
-body.christmas-theme .hero p {
-  max-width:720px;
-  padding:12px 20px;
-  border:1px solid #ffffff66;
-  border-radius:30px;
-  background:#052f2077;
-  backdrop-filter:blur(5px);
-}
-body.christmas-theme .hero .btn,
-body.christmas-theme .btn {
-  background:linear-gradient(115deg,#f9dc91,#eab94d);
-  color:#633014;
-  border:1px solid #fff0bd;
-  box-shadow:0 6px 22px #6b401f33;
-}
-body.christmas-theme .btn:hover { background:#fff7dc; transform:translateY(-2px); }
-body.christmas-theme section h2,
-body.christmas-theme .card h3,
-body.christmas-theme #message { color:#a51f35; text-shadow:0 1px 0 #fff; }
-body.christmas-theme section { background:transparent; }
-body.christmas-theme .intro { color:#244b38; }
-body.christmas-theme .card {
-  background:linear-gradient(155deg,#fff,#f0fff5);
-  color:#234332;
-  border:1px solid #c6e4d0;
-  border-bottom:5px solid #b51f35;
-  box-shadow:0 10px 28px #174b3220;
-}
-body.christmas-theme .card:nth-child(even) { border-bottom-color:#087348; }
-body.christmas-theme .card h3 { margin-top:20px; }
-body.christmas-theme .card:hover {
-  transform:translateY(-8px) rotate(-.4deg);
-  box-shadow:0 16px 34px #174b3233,0 0 0 3px #f6cf7044;
-}
-body.christmas-theme .red-section {
-  background:linear-gradient(125deg,#06452f,#087348 58%,#a51f35);
-  color:#fffaf0;
-  border-top:4px solid #f6cf70;
-  border-bottom:4px solid #f6cf70;
-}
-body.christmas-theme .red-section h2 { color:#ffe3a0; }
-body.christmas-theme .food { background:linear-gradient(135deg,#fff3df,#fce8e4); }
-body.christmas-theme #community-chat { background:linear-gradient(135deg,#e7f5ec,#fff0dc); }
-body.christmas-theme .chat-panel {
-  border:1px solid #c9e2d0;
-  border-top:5px solid #b51f35;
-  box-shadow:0 10px 28px #174b3220;
-}
-body.christmas-theme footer {
-  background:linear-gradient(135deg,#052f20,#075b3b 60%,#4d1020);
-  border-top:5px solid #f6cf70;
-  color:#fffaf0;
-}
-body.christmas-theme footer h2 { color:#ffe3a0; }
-body.christmas-theme footer a { color:#ffe3a0; }
-body.christmas-theme #theme-toggle {
-  background:linear-gradient(120deg,#b51f35,#087348);
-  color:#fff;
-  border:2px solid #f6cf70;
-  box-shadow:0 5px 22px #063b2b55;
-}
-body.christmas-theme .escape-game-wrap {
-  border-color:#d9b65e;
-  box-shadow:0 12px 35px #06452f33,0 0 24px #d9b65e33;
-}
-body.christmas-theme .feed-post {
-  border:2px solid #d9b65e;
-  box-shadow:0 10px 30px #06452f33;
+body footer::before {
+  content:"🎄  ✨  🎁  ✨  🎄";
+  display:block;
+  padding:8px 0 14px;
+  color:#f2c96d;
+  font-size:20px;
+  letter-spacing:8px;
 }
 @media (prefers-reduced-motion:reduce) {
-  body.christmas-theme::before, body.christmas-theme::after { animation:none; }
+  body::before,body::after { animation:none; }
 }
-@media(max-width:600px) {
-  body.christmas-theme .hero { min-height:500px; }
-  body.christmas-theme header::after { letter-spacing:2px; }
-}
-
 </style>
 </head>
 
@@ -1351,27 +1308,23 @@ function setupChinaMusicPlayer() {
 }
 
 function applySiteTheme(theme) {
-  const selectedTheme = ["light", "night", "red", "christmas"].includes(theme) ? theme : "christmas";
+  const selectedTheme = ["light", "night", "red"].includes(theme) ? theme : "light";
   document.body.classList.toggle("night-purple", selectedTheme === "night");
   document.body.classList.toggle("red-theme", selectedTheme === "red");
-  document.body.classList.toggle("christmas-theme", selectedTheme === "christmas");
   const button = document.getElementById("theme-toggle");
   const labels = {
-    light: "🎄 Christmas Theme",
+    light: "🌙 Night Purple Theme",
     night: "🔴 Red Moon Theam",
-    red: "☀️ Original Theme",
-    christmas: "🌙 Night Purple Theme"
+    red: "☀️ Original Theme"
   };
   button.textContent = labels[selectedTheme];
   button.setAttribute("aria-pressed", String(selectedTheme !== "light"));
 }
 
 function toggleNightTheme() {
-  const current = document.body.classList.contains("christmas-theme") ? "christmas" :
-    document.body.classList.contains("red-theme") ? "red" :
+  const current = document.body.classList.contains("red-theme") ? "red" :
     document.body.classList.contains("night-purple") ? "night" : "light";
-  const next = current === "christmas" ? "night" : current === "night" ? "red" :
-    current === "red" ? "light" : "christmas";
+  const next = current === "light" ? "night" : current === "night" ? "red" : "light";
   applySiteTheme(next);
   if (typeof escapeApplyLighting === "function") escapeApplyLighting(next);
   try {
@@ -1383,7 +1336,7 @@ function toggleNightTheme() {
 }
 
 (function restoreSiteTheme() {
-  let savedTheme = "christmas";
+  let savedTheme = "light";
   try {
     savedTheme = localStorage.getItem("discoverChinaTheme") ||
       (localStorage.getItem("discoverChinaNightTheme") === "on" ? "night" : "light");
