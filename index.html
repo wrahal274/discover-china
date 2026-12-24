@@ -1042,6 +1042,80 @@ body footer {
   .christmas-side-lights,
   body .hero::before { animation:none !important; }
 }
+
+/* 🎅 Santa, snowman & Christmas tree characters — visible in every theme */
+.christmas-character {
+  position:absolute;
+  display:block;
+  line-height:1;
+  user-select:none;
+  filter:drop-shadow(0 5px 9px #0005);
+  pointer-events:none;
+  z-index:4;
+}
+.christmas-santa {
+  left:clamp(10px,2.5vw,34px);
+  bottom:clamp(18px,4vh,42px);
+  font-size:clamp(48px,7vw,86px);
+  animation:santa-bob 3.8s ease-in-out infinite;
+}
+.christmas-snowman {
+  right:clamp(18px,4vw,58px);
+  bottom:clamp(20px,4vh,44px);
+  font-size:clamp(44px,6vw,74px);
+  animation:snowman-wiggle 4.5s ease-in-out infinite;
+}
+.christmas-tree {
+  right:clamp(18px,3vw,42px);
+  top:clamp(110px,20vh,210px);
+  font-size:clamp(48px,6.5vw,82px);
+  transform-origin:bottom center;
+  animation:tree-sway 5s ease-in-out infinite;
+}
+.christmas-sleigh {
+  right:clamp(18px,8vw,110px);
+  top:clamp(18px,5vh,56px);
+  font-size:clamp(28px,4vw,48px);
+  animation:sleigh-glide 14s ease-in-out infinite alternate;
+}
+.christmas-gift {
+  left:clamp(18px,5vw,64px);
+  top:clamp(150px,32vh,310px);
+  font-size:clamp(27px,3.5vw,42px);
+  animation:gift-bounce 3.2s ease-in-out infinite;
+}
+@keyframes santa-bob {
+  0%,100% { transform:translateY(0) rotate(-3deg); }
+  50% { transform:translateY(-10px) rotate(3deg); }
+}
+@keyframes snowman-wiggle {
+  0%,100% { transform:rotate(-4deg); }
+  50% { transform:rotate(4deg) translateY(-5px); }
+}
+@keyframes tree-sway {
+  0%,100% { transform:rotate(-2deg); }
+  50% { transform:rotate(2deg) translateY(-5px); }
+}
+@keyframes sleigh-glide {
+  from { transform:translateX(0); }
+  to { transform:translateX(-42px); }
+}
+@keyframes gift-bounce {
+  0%,100% { transform:translateY(0) rotate(-7deg); }
+  50% { transform:translateY(-12px) rotate(7deg); }
+}
+@media(max-width:700px) {
+  .christmas-santa { bottom:12px; left:8px; font-size:48px; }
+  .christmas-snowman { bottom:14px; right:12px; font-size:44px; }
+  .christmas-tree { top:145px; right:8px; font-size:48px; }
+  .christmas-sleigh { top:78px; right:12px; font-size:30px; }
+  .christmas-gift { top:230px; left:8px; font-size:28px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .christmas-santa,.christmas-snowman,.christmas-tree,
+  .christmas-sleigh,.christmas-gift { animation:none !important; }
+}
+
 </style>
 </head>
 
@@ -1051,6 +1125,11 @@ body footer {
   <span class="christmas-hanging hanging-right">🎁<i>🟢</i></span>
   <span class="christmas-side-lights lights-left">✦　🔴　✦　🟡　✦　🟢　✦</span>
   <span class="christmas-side-lights lights-right">✦　🟢　✦　🟡　✦　🔴　✦</span>
+  <span class="christmas-character christmas-santa" aria-hidden="true">🎅</span>
+  <span class="christmas-character christmas-snowman" aria-hidden="true">☃️</span>
+  <span class="christmas-character christmas-tree" aria-hidden="true">🎄</span>
+  <span class="christmas-character christmas-sleigh" aria-hidden="true">🦌🛷</span>
+  <span class="christmas-character christmas-gift" aria-hidden="true">🎁</span>
 </div>
 
 
