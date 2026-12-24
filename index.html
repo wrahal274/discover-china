@@ -1143,6 +1143,50 @@ body > .christmas-snow-layer > .christmas-side-lights {
   pointer-events:none !important;
 }
 
+
+/* ❄️ Temporary snow accumulation: resets naturally on every page reload */
+.christmas-snow-pile {
+  position:absolute;
+  left:-3%;
+  bottom:0;
+  width:106%;
+  height:0;
+  z-index:3;
+  pointer-events:none;
+  background:linear-gradient(180deg,#ffffff 0%,#f8fcff 42%,#e5f1fa 100%);
+  border-radius:50% 50% 0 0 / 22px 22px 0 0;
+  box-shadow:0 -5px 18px #d9efff99,0 -1px 5px #ffffff;
+  transition:height .55s ease-out;
+}
+.christmas-snow-pile::before {
+  content:"";
+  position:absolute;
+  left:0; right:0; top:0;
+  height:13px;
+  border-radius:50%;
+  background:linear-gradient(180deg,#fff,#f5fbff);
+  box-shadow:0 2px 8px #cfe5f555;
+}
+.christmas-falling-flake {
+  position:absolute;
+  top:-32px;
+  z-index:2;
+  color:#fff;
+  line-height:1;
+  text-shadow:0 1px 4px #8ab8d888;
+  pointer-events:none;
+  will-change:transform;
+  animation:christmas-flake-fall var(--fall-time,4s) linear forwards;
+}
+@keyframes christmas-flake-fall {
+  from { transform:translate3d(0,-20px,0) rotate(0deg); }
+  to { transform:translate3d(var(--drift,20px),calc(100vh + 45px),0) rotate(300deg); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .christmas-falling-flake { display:none !important; }
+  .christmas-snow-pile { transition:none; }
+}
+
 </style>
 </head>
 
@@ -1157,6 +1201,7 @@ body > .christmas-snow-layer > .christmas-side-lights {
   <span class="christmas-character christmas-tree" aria-hidden="true">🎄</span>
   <span class="christmas-character christmas-sleigh" aria-hidden="true">🦌🛷</span>
   <span class="christmas-character christmas-gift" aria-hidden="true">🎁</span>
+<div class="christmas-snow-pile" aria-hidden="true"></div>
 </div>
 
 
@@ -2313,6 +2358,42 @@ function showMessage() {
   script.src = "https://www.youtube.com/iframe_api";
   document.head.appendChild(script);
 })();
+
+/* Temporary snowfall and build-up. Nothing is stored, so refresh clears it. */
+(function startTemporarySnowAccumulation() {
+  const layer = document.querySelector(".christmas-snow-layer");
+  const pile = layer && layer.querySelector(".christmas-snow-pile");
+  if (!layer || !pile || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  let snowDepth = 0;
+  const maximumDepth = 118;
+
+  function addFallingFlake() {
+    const flake = document.createElement("span");
+    flake.className = "christmas-falling-flake";
+    flake.textContent = Math.random() > 0.82 ? "❄" : "•";
+    flake.style.left = (Math.random() * 100) + "%";
+    flake.style.fontSize = (Math.random() * 9 + 7) + "px";
+    flake.style.setProperty("--fall-time", (Math.random() * 2.8 + 3.2) + "s");
+    flake.style.setProperty("--drift", (Math.random() * 90 - 45) + "px");
+
+    let settled = false;
+    function settle() {
+      if (settled) return;
+      settled = true;
+      flake.remove();
+      snowDepth = Math.min(maximumDepth, snowDepth + (Math.random() * 0.75 + 0.65));
+      pile.style.height = snowDepth + "px";
+    }
+    flake.addEventListener("animationend", settle, { once:true });
+    layer.appendChild(flake);
+    window.setTimeout(settle, 7500);
+  }
+
+  addFallingFlake();
+  window.setInterval(addFallingFlake, 220);
+})();
+
 </script>
 
 </body>
