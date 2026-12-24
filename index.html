@@ -1117,6 +1117,32 @@ body footer {
   .christmas-sleigh,.christmas-gift { animation:none !important; }
 }
 
+
+/* FIX: Keep the festive overlay fixed and above every theme's content.
+   Theme selectors set direct body children to position:relative, which
+   collapsed the empty snow-layer wrapper and hid its decorations. */
+body > .christmas-snow-layer {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  z-index:99999 !important;
+  overflow:hidden !important;
+  pointer-events:none !important;
+}
+body > .christmas-snow-layer::before,
+body > .christmas-snow-layer::after {
+  position:absolute !important;
+  inset:-100vh 0 0 !important;
+  pointer-events:none !important;
+}
+body > .christmas-snow-layer > .christmas-character,
+body > .christmas-snow-layer > .christmas-hanging,
+body > .christmas-snow-layer > .christmas-side-lights {
+  position:absolute !important;
+  pointer-events:none !important;
+}
+
 </style>
 </head>
 
