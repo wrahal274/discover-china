@@ -550,7 +550,8 @@ body.night-purple .escape-game-wrap { box-shadow:0 0 30px #bd8cff33; }
 .chat-message { padding:13px 15px; border-radius:12px; background:#fff6e9; border:1px solid #f0d7b8; overflow-wrap:anywhere; }
 .chat-message strong { color:#9d1717; }
 .chat-message time { display:block; margin-top:6px; color:#806d60; font-size:12px; }
-.chat-delete-button { display:inline-block; margin-top:10px; padding:7px 11px; border:1px solid #b4233d; border-radius:8px; background:#fff0f2; color:#9f1239; font-weight:bold; cursor:pointer; }
+.chat-delete-button { display:inline-block; margin-top:10px; padding:7px 11px; border:1px solid #d6a64e; border-radius:8px; background:linear-gradient(135deg,#fff8ed,#ffedcf); color:#8f1717; font-weight:bold; cursor:pointer; box-shadow:0 2px 8px #8f17171a; transition:background .2s,transform .2s,box-shadow .2s; }
+.chat-delete-button:hover { background:linear-gradient(135deg,#ffe8b8,#f8d98a); transform:translateY(-1px); box-shadow:0 4px 12px #8f171722; }
 .chat-delete-button:disabled { opacity:.6; cursor:wait; }
 body.night-purple .chat-delete-button { background:#352044; color:#f0d8ff; border-color:#bd8cff; }
 body.red-theme .chat-delete-button { background:#4b1022; color:#ffd1d9; border-color:#fb7185; }
@@ -806,36 +807,44 @@ body.red-theme .escape-game-wrap .escape-difficulty .escape-difficulty-btn[aria-
   --festive-green:#08764b;
   --festive-gold:#f2c96d;
 }
-body::before, body::after {
-  content:"";
+.christmas-snow-layer {
   position:fixed;
   inset:0;
+  z-index:999;
+  overflow:hidden;
   pointer-events:none;
-  z-index:50;
 }
-body::before {
-  opacity:.38;
+.christmas-snow-layer::before,
+.christmas-snow-layer::after {
+  content:"";
+  position:absolute;
+  inset:-100vh 0 0;
+  background-repeat:repeat;
+  will-change:background-position;
+}
+.christmas-snow-layer::before {
+  opacity:.78;
   background-image:
-    radial-gradient(3px 3px at 8% 12%,#fff 55%,transparent 70%),
-    radial-gradient(2px 2px at 24% 38%,#fff 55%,transparent 70%),
-    radial-gradient(3px 3px at 47% 8%,#fff 55%,transparent 70%),
-    radial-gradient(2px 2px at 69% 29%,#fff 55%,transparent 70%),
-    radial-gradient(3px 3px at 88% 18%,#fff 55%,transparent 70%),
-    radial-gradient(2px 2px at 95% 72%,#fff 55%,transparent 70%);
+    radial-gradient(3px 3px at 8% 12%,#fff 55%,transparent 72%),
+    radial-gradient(2px 2px at 24% 38%,#fff 55%,transparent 72%),
+    radial-gradient(4px 4px at 47% 8%,#fff 55%,transparent 72%),
+    radial-gradient(2px 2px at 69% 29%,#fff 55%,transparent 72%),
+    radial-gradient(3px 3px at 88% 18%,#fff 55%,transparent 72%),
+    radial-gradient(2px 2px at 95% 72%,#fff 55%,transparent 72%);
   background-size:240px 220px;
-  animation:festive-snow 22s linear infinite;
+  animation:festive-snow 18s linear infinite;
 }
-body::after {
-  opacity:.22;
+.christmas-snow-layer::after {
+  opacity:.5;
   background-image:
-    radial-gradient(2px 2px at 18% 20%,#d9f5ff 55%,transparent 70%),
-    radial-gradient(3px 3px at 58% 56%,#fff 55%,transparent 70%),
-    radial-gradient(2px 2px at 82% 82%,#fff 55%,transparent 70%);
+    radial-gradient(2px 2px at 18% 20%,#eaf8ff 55%,transparent 72%),
+    radial-gradient(3px 3px at 58% 56%,#fff 55%,transparent 72%),
+    radial-gradient(2px 2px at 82% 82%,#fff 55%,transparent 72%);
   background-size:310px 270px;
-  animation:festive-snow 30s linear infinite reverse;
+  animation:festive-snow 27s linear infinite reverse;
 }
 @keyframes festive-snow {
-  from { background-position:0 -220px; }
+  from { background-position:0 0; }
   to { background-position:80px 100vh; }
 }
 body header {
@@ -920,6 +929,8 @@ body footer::before {
 </head>
 
 <body>
+<div class="christmas-snow-layer" aria-hidden="true"></div>
+
 
 <div class="dreamy-scene" aria-hidden="true">
   <div class="dreamy-moon">🌙</div>
