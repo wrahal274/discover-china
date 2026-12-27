@@ -1194,6 +1194,28 @@ body > .christmas-snow-layer > .christmas-side-lights {
   .christmas-snow-pile { transition:none; }
 }
 
+
+/* Discover China public social feed */
+#community-feed { padding: 34px 16px; background: linear-gradient(135deg,#fff7e8,#f3e8ff); }
+#community-feed .feed-panel { max-width: 760px; margin: 22px auto 0; padding: 22px; border-radius: 20px; background: #fff; color: #29213a; box-shadow: 0 8px 28px #38204a18; }
+#community-feed .feed-compose { display: grid; gap: 10px; }
+#community-feed input, #community-feed textarea { width: 100%; padding: 12px 14px; border: 1px solid #d8cce8; border-radius: 12px; font: inherit; background: #fff; color: #29213a; }
+#community-feed textarea { min-height: 100px; resize: vertical; }
+#community-feed .feed-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#community-feed .feed-status { min-height: 22px; margin: 12px 0; font-size: 14px; }
+#community-feed .feed-post-card { margin-top: 14px; padding: 16px; border: 1px solid #e8def1; border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+#community-feed .feed-post-head { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+#community-feed .feed-post-head time { font-size:12px; opacity:.7; }
+#community-feed .feed-post-text { white-space:pre-wrap; line-height:1.55; }
+#community-feed .feed-delete { margin-top:12px; border:0; border-radius:9px; padding:7px 11px; cursor:pointer; background:#fee2e2; color:#991b1b; }
+#community-feed .feed-empty { padding:18px; text-align:center; opacity:.75; }
+body.night-purple #community-feed { background:linear-gradient(135deg,#211536,#30204a); }
+body.night-purple #community-feed .feed-panel, body.night-purple #community-feed .feed-post-card { background:#211832; color:#f6edff; border-color:#a77bd055; }
+body.night-purple #community-feed input, body.night-purple #community-feed textarea { background:#171124; color:#f6edff; border-color:#765a99; }
+body.red-theme #community-feed { background:linear-gradient(135deg,#35101d,#521326); }
+body.red-theme #community-feed .feed-panel, body.red-theme #community-feed .feed-post-card { background:#2a0b16; color:#ffe8ec; border-color:#fb718555; }
+body.red-theme #community-feed input, body.red-theme #community-feed textarea { background:#210a13; color:#ffe8ec; border-color:#a8324e; }
+
 </style>
 </head>
 
@@ -1494,6 +1516,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </form>
     <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
     <p style="font-size:13px;line-height:1.5;margin-top:16px;color:inherit;">Please be respectful. Don't share personal information. Nicknames are not verified identities, and messages may be visible to everyone.</p>
+  </div>
+</section>
+
+
+<!-- PUBLIC COMMUNITY FEED -->
+<section id="community-feed">
+  <h2>Discover China Community 🌏</h2>
+  <p class="intro">Share a thought, question, or China discovery with everyone!</p>
+  <div class="feed-panel">
+    <form id="community-feed-form" class="feed-compose">
+      <label for="feed-nickname">Your nickname (1–20 characters)</label>
+      <input id="feed-nickname" maxlength="20" autocomplete="nickname" placeholder="Choose a nickname" required>
+      <label for="feed-post-text">Your post (up to 300 characters)</label>
+      <textarea id="feed-post-text" maxlength="300" placeholder="What's happening in your world of China?"></textarea>
+      <div class="feed-actions">
+        <button class="btn" id="feed-publish" type="submit">Publish post ✨</button>
+        <button class="btn" id="feed-refresh" type="button">Refresh feed ↻</button>
+      </div>
+    </form>
+    <p class="feed-status" id="feed-status" role="status" aria-live="polite">Loading posts…</p>
+    <div id="community-feed-posts" aria-live="polite"></div>
+    <p style="font-size:13px;line-height:1.5;margin-top:16px;opacity:.8;">Posts are public and appear immediately. Use a nickname, not your real name, and never share your address, phone number, school, passwords, or other private information. Keep posts respectful.</p>
   </div>
 </section>
 
@@ -1958,7 +2002,7 @@ async function loadChatMessages() {
     if (!response.ok) throw new Error("Could not load messages (" + response.status + ").");
     const messages = await response.json();
     list.replaceChildren();
-    messages.forEach(item => {
+    messages.filter(item => !(typeof item.message === "string" && item.message.startsWith("POST:"))).forEach(item => {
       const card = document.createElement("article");
       card.className = "chat-message";
       const author = document.createElement("strong");
@@ -2288,6 +2332,130 @@ document.getElementById("public-chat-form").addEventListener("submit", async eve
 document.getElementById("chat-refresh").addEventListener("click", loadChatMessages);
 loadChatMessages();
 
+
+
+
+/* Discover China public community feed.
+   Feed posts share the existing Supabase chat_messages table and send/delete functions. */
+const FEED_PREFIX = "POST:";
+const feedForm = document.getElementById("community-feed-form");
+const feedStatus = document.getElementById("feed-status");
+const feedList = document.getElementById("community-feed-posts");
+const feedNickname = document.getElementById("feed-nickname");
+const feedText = document.getElementById("feed-post-text");
+const feedPublish = document.getElementById("feed-publish");
+
+async function loadCommunityFeed() {
+  feedStatus.textContent = "Loading posts…";
+  try {
+    const [ownerHash, response] = await Promise.all([
+      hashChatOwnerToken(getChatOwnerToken()),
+      fetch(CHAT_REST_URL + "?select=id,nickname,message,created_at,owner_token_hash&order=created_at.desc&limit=100", {
+        headers: { "apikey": CHAT_PUBLISHABLE_KEY }
+      })
+    ]);
+    if (!response.ok) throw new Error("Could not load posts (" + response.status + ").");
+    const rows = await response.json();
+    const posts = rows.filter(row => typeof row.message === "string" && row.message.startsWith(FEED_PREFIX));
+    feedList.replaceChildren();
+    if (!posts.length) {
+      const empty = document.createElement("p");
+      empty.className = "feed-empty";
+      empty.textContent = "No posts yet. Be the first to share something! 🐼";
+      feedList.appendChild(empty);
+    }
+    posts.forEach(post => {
+      const card = document.createElement("article");
+      card.className = "feed-post-card";
+      const head = document.createElement("div");
+      head.className = "feed-post-head";
+      const author = document.createElement("strong");
+      author.textContent = post.nickname || "Visitor";
+      const time = document.createElement("time");
+      time.dateTime = post.created_at;
+      const date = new Date(post.created_at);
+      time.textContent = date.toLocaleString();
+      head.append(author, time);
+      const body = document.createElement("p");
+      body.className = "feed-post-text";
+      body.textContent = post.message.slice(FEED_PREFIX.length);
+      card.append(head, body);
+      if (post.owner_token_hash && post.owner_token_hash === ownerHash) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "feed-delete";
+        del.textContent = "Delete my post";
+        del.addEventListener("click", async () => {
+          if (!confirm("Delete your post? This cannot be undone.")) return;
+          del.disabled = true;
+          del.textContent = "Deleting…";
+          try {
+            const deleteResponse = await fetch(CHAT_DELETE_FUNCTION_URL, {
+              method: "POST",
+              headers: chatHeaders(),
+              body: JSON.stringify({ id: post.id, ownerToken: getChatOwnerToken() })
+            });
+            const result = await deleteResponse.json().catch(() => ({}));
+            if (!deleteResponse.ok || !result.success) throw new Error(result.error || "Post could not be deleted.");
+            feedStatus.textContent = "Your post was deleted.";
+            await loadCommunityFeed();
+          } catch (error) {
+            feedStatus.textContent = error.message || "Could not delete this post.";
+            del.disabled = false;
+            del.textContent = "Delete my post";
+          }
+        });
+        card.appendChild(del);
+      }
+      feedList.appendChild(card);
+    });
+    feedStatus.textContent = posts.length + (posts.length === 1 ? " public post" : " public posts");
+  } catch (error) {
+    console.error("Discover China feed load error:", error);
+    feedStatus.textContent = error instanceof TypeError
+      ? "Connection failed. Please refresh and try again."
+      : (error.message || "Could not load the feed.");
+  }
+}
+
+feedForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const nickname = feedNickname.value.trim();
+  const postText = feedText.value.trim();
+  if (!nickname || nickname.length > 20 || !postText || postText.length > 300) {
+    feedStatus.textContent = "Please enter a nickname and a post (1–300 characters).";
+    return;
+  }
+  feedPublish.disabled = true;
+  feedPublish.textContent = "Publishing…";
+  feedStatus.textContent = "Publishing your post…";
+  try {
+    const response = await fetch(CHAT_FUNCTION_URL, {
+      method: "POST",
+      headers: chatHeaders(),
+      body: JSON.stringify({
+        nickname,
+        message: FEED_PREFIX + postText,
+        ownerToken: getChatOwnerToken()
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.error || "Post could not be published (" + response.status + ").");
+    feedText.value = "";
+    feedStatus.textContent = "Your post is live! 🎉";
+    await loadCommunityFeed();
+  } catch (error) {
+    console.error("Discover China feed publish error:", error);
+    feedStatus.textContent = error instanceof TypeError
+      ? "Connection failed. Please try again."
+      : (error.message || "Something went wrong while publishing.");
+  } finally {
+    feedPublish.disabled = false;
+    feedPublish.textContent = "Publish post ✨";
+  }
+});
+document.getElementById("feed-refresh").addEventListener("click", loadCommunityFeed);
+loadCommunityFeed();
 
 
 /* Discover AI assistant frontend. The server function keeps the AI secret key private. */
