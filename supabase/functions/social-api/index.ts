@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       if (owner) return json({ profile: owner });
       if (!validHandle(body.handle)) return json({ error: "Handle must be 3–20 letters, numbers, or underscores." }, 400);
       const { data, error } = await db.from("creator_profiles")
-        .insert({ owner_token_hash: ownerHash, handle: body.handle.toLowerCase(), bio: String(body.bio ?? "").slice(0, 160) })
+        .insert({ owner_token_hash: ownerHash, handle: body.handle.toLowerCase(), bio: String(body.bio ?? "").slice(0, 160), avatar_url: typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 1000) : null })
         .select("id,handle,bio,avatar_url,created_at").single();
       if (error) return json({ error: error.code === "23505" ? "That handle is already taken." : error.message }, 400);
       return json({ profile: data });
@@ -79,6 +79,7 @@ Deno.serve(async (req) => {
     if (action === "update-profile") {
       const updates: Record<string, string> = {};
       if (body.bio !== undefined) updates.bio = String(body.bio).slice(0, 160);
+      if (body.avatarUrl !== undefined) updates.avatar_url = typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 1000) : null;
       if (body.handle !== undefined) {
         if (!validHandle(body.handle)) return json({ error: "Handle must be 3–20 letters, numbers, or underscores." }, 400);
         updates.handle = body.handle.toLowerCase();
