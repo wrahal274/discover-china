@@ -54,17 +54,26 @@ Deno.serve(async (req) => {
       if (owner) return json({ profile: owner });
       if (!validHandle(body.handle)) return json({ error: "Handle must be 3–20 letters, numbers, or underscores." }, 400);
       const { data, error } = await db.from("creator_profiles")
-        .insert({ owner_token_hash: ownerHash, handle: body.handle.toLowerCase(), bio: String(body.bio ?? "").slice(0, 160), avatar_url: typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 1000) : null })
+        .insert({ owner_token_hash: ownerHash, handle: body.handle, bio: String(body.bio ?? "").slice(0, 160), avatar_url: typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 1000) : null })
         .select("id,handle,bio,avatar_url,created_at").single();
       if (error) return json({ error: error.code === "23505" ? "That handle is already taken." : error.message }, 400);
       return json({ profile: data });
+    }
+
+    if (action === "get-my-profile") {
+      if (!owner) return json({ profile: null });
+      const [{ count: followers }, { count: following }] = await Promise.all([
+        db.from("creator_follows").select("*", { count: "exact", head: true }).eq("followed_id", owner.id),
+        db.from("creator_follows").select("*", { count: "exact", head: true }).eq("follower_id", owner.id),
+      ]);
+      return json({ profile: owner, followers: followers ?? 0, following: following ?? 0, isOwner: true });
     }
 
     if (action === "get-profile") {
       if (!validHandle(body.handle)) return json({ error: "Enter a valid handle." }, 400);
       const { data, error } = await db.from("creator_profiles")
         .select("id,handle,bio,avatar_url,created_at")
-        .eq("handle", body.handle.toLowerCase()).maybeSingle();
+        .ilike("handle", body.handle).maybeSingle();
       if (error) throw error;
       if (!data) return json({ error: "Profile not found." }, 404);
       const [{ count: followers }, { count: following }] = await Promise.all([
@@ -82,7 +91,7 @@ Deno.serve(async (req) => {
       if (body.avatarUrl !== undefined) updates.avatar_url = typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 1000) : null;
       if (body.handle !== undefined) {
         if (!validHandle(body.handle)) return json({ error: "Handle must be 3–20 letters, numbers, or underscores." }, 400);
-        updates.handle = body.handle.toLowerCase();
+        updates.handle = body.handle;
       }
       const { data, error } = await db.from("creator_profiles").update(updates).eq("id", owner.id)
         .select("id,handle,bio,avatar_url,created_at").single();
@@ -93,7 +102,7 @@ Deno.serve(async (req) => {
     if (action === "follow" || action === "unfollow") {
       if (!validHandle(body.handle)) return json({ error: "Enter a valid handle." }, 400);
       const { data: target, error: targetError } = await db.from("creator_profiles").select("id")
-        .eq("handle", body.handle.toLowerCase()).maybeSingle();
+        .ilike("handle", body.handle).maybeSingle();
       if (targetError) throw targetError;
       if (!target) return json({ error: "Profile not found." }, 404);
       if (target.id === owner.id) return json({ error: "You cannot follow your own profile." }, 400);
