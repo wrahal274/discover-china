@@ -2650,7 +2650,7 @@ document.getElementById("social-video-form").addEventListener("submit", async ev
     const upload = await socialRequest("video-upload-url", {
       mimeType:file.type, size:file.size, durationSeconds
     });
-    const uploadUrl = CHAT_SUPABASE_URL + "/storage/v1/object/upload/sign/" +
+    const uploadUrl = CHAT_SUPABASE_URL + "/storage/v1/object/upload/sign/creator-videos/" +
       upload.path.split("/").map(encodeURIComponent).join("/") + "?token=" + encodeURIComponent(upload.token);
     const uploaded = await fetch(uploadUrl, {
       method:"PUT",
