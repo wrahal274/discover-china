@@ -1203,6 +1203,7 @@ body > .christmas-snow-layer > .christmas-side-lights {
 .social-help { font-size:13px; opacity:.75; margin:-5px 0 12px; }
 .social-feed-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .social-profile-card { margin-top:12px; padding:14px; border-radius:14px; background:#f7f0ff; overflow-wrap:anywhere; }
+.social-avatar { width:64px;height:64px;object-fit:cover;border-radius:50%;display:block;margin-bottom:8px; }
 .social-profile-card button,.social-post-card button,.social-video-card button { margin:8px 8px 0 0; border:0; border-radius:9px; padding:8px 12px; cursor:pointer; background:#eadcff; color:#42205f; font-weight:bold; }
 .social-post-card,.social-video-card { margin-top:14px; padding:16px; border:1px solid #e8def1; border-radius:16px; background:#fff; overflow-wrap:anywhere; }
 .social-post-card p { white-space:pre-wrap; line-height:1.55; margin-top:8px; }
@@ -1555,6 +1556,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <input id="social-handle" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="example_creator" required>
         <label for="social-bio">Short bio (up to 160 characters)</label>
         <textarea id="social-bio" maxlength="160" placeholder="A little about your interests…"></textarea>
+        <label for="social-avatar-file">Profile picture (JPG, PNG, or WebP; max 2 MB)</label>
+        <input id="social-avatar-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <img id="social-avatar-preview" alt="Profile picture preview" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;margin-top:8px">
         <button class="btn" id="social-profile-save" type="submit">Create my profile ✨</button>
       </form>
       <p class="feed-status" id="social-profile-status" role="status" aria-live="polite">Create a profile to start posting.</p>
@@ -2435,6 +2439,14 @@ function socialRenderProfile(target, profile, counts = {}) {
   target.replaceChildren();
   const card = document.createElement("div");
   card.className = "social-profile-card";
+  if (profile.avatar_url) {
+    const avatar = document.createElement("img");
+    avatar.className = "social-avatar";
+    avatar.src = profile.avatar_url;
+    avatar.alt = "@" + profile.handle + " profile picture";
+    avatar.loading = "lazy";
+    card.appendChild(avatar);
+  }
   const title = document.createElement("strong");
   title.textContent = "@" + profile.handle;
   const bio = document.createElement("p");
@@ -2446,7 +2458,13 @@ function socialRenderProfile(target, profile, counts = {}) {
     const edit = socialButton("Edit profile", () => {
       document.getElementById("social-handle").value = profile.handle;
       document.getElementById("social-bio").value = profile.bio || "";
-      socialProfileStatus.textContent = "Change your handle or bio, then save.";
+      document.getElementById("social-avatar-file").value = "";
+      const preview = document.getElementById("social-avatar-preview");
+      preview.src = profile.avatar_url || "";
+      preview.hidden = !profile.avatar_url;
+      socialProfileForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("social-handle").focus();
+      socialProfileStatus.textContent = "Edit your details or choose a new picture, then press Save profile changes.";
     });
     card.appendChild(edit);
   } else if (socialCurrentProfile) {
@@ -2476,6 +2494,9 @@ async function socialLoadMyProfile() {
     socialCurrentProfile = result.profile;
     document.getElementById("social-handle").value = result.profile.handle;
     document.getElementById("social-bio").value = result.profile.bio || "";
+    const avatarPreview = document.getElementById("social-avatar-preview");
+    avatarPreview.src = result.profile.avatar_url || "";
+    avatarPreview.hidden = !result.profile.avatar_url;
     socialRenderProfile(socialMyProfile, result.profile, {
       followers: result.followers, following: result.following, isOwner: true
     });
@@ -2487,10 +2508,25 @@ async function socialLoadMyProfile() {
     socialSetStatus(socialProfileStatus, "Create your profile below to get started.");
   }
 }
+document.getElementById("social-avatar-file").addEventListener("change", event => {
+  const file = event.target.files && event.target.files[0];
+  const preview = document.getElementById("social-avatar-preview");
+  if (!file) return;
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    event.target.value = "";
+    preview.hidden = true;
+    socialSetStatus(socialProfileStatus, "Choose a JPG, PNG, or WebP picture smaller than 2 MB.", true);
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
 socialProfileForm.addEventListener("submit", async event => {
   event.preventDefault();
   const handle = document.getElementById("social-handle").value.trim();
   const bio = document.getElementById("social-bio").value.trim();
+  const avatarInput = document.getElementById("social-avatar-file");
+  const avatarFile = avatarInput.files && avatarInput.files[0];
   const save = document.getElementById("social-profile-save");
   if (!/^[A-Za-z0-9_]{3,20}$/.test(handle)) {
     socialSetStatus(socialProfileStatus, "Use 3–20 letters, numbers, or underscores.", true);
@@ -2498,11 +2534,34 @@ socialProfileForm.addEventListener("submit", async event => {
   }
   save.disabled = true;
   try {
+    let avatarUrl = socialCurrentProfile?.avatar_url || "";
+    if (avatarFile) {
+      if (!["image/jpeg","image/png","image/webp"].includes(avatarFile.type) || avatarFile.size > 2 * 1024 * 1024) {
+        throw new Error("Choose a JPG, PNG, or WebP picture smaller than 2 MB.");
+      }
+      const extension = avatarFile.type === "image/jpeg" ? "jpg" : avatarFile.type === "image/png" ? "png" : "webp";
+      const fileName = "creator-avatars/" + crypto.randomUUID() + "." + extension;
+      const uploadUrl = CHAT_SUPABASE_URL + "/storage/v1/object/" + CHAT_PHOTO_BUCKET + "/" + fileName;
+      const uploadResponse = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "apikey": CHAT_PUBLISHABLE_KEY, "Content-Type": avatarFile.type, "x-upsert": "false" },
+        body: avatarFile
+      });
+      if (!uploadResponse.ok) {
+        const detail = await uploadResponse.json().catch(() => ({}));
+        throw new Error(detail.message || detail.error || "Profile picture upload failed (" + uploadResponse.status + ").");
+      }
+      avatarUrl = CHAT_SUPABASE_URL + "/storage/v1/object/public/" + CHAT_PHOTO_BUCKET + "/" + fileName;
+    }
     const result = socialCurrentProfile
-      ? await socialRequest("update-profile", { handle, bio })
-      : await socialRequest("create-profile", { handle, bio });
+      ? await socialRequest("update-profile", { handle, bio, avatarUrl })
+      : await socialRequest("create-profile", { handle, bio, avatarUrl });
     socialCurrentProfile = result.profile;
     localStorage.setItem(SOCIAL_HANDLE_KEY, result.profile.handle);
+    avatarInput.value = "";
+    const savedPreview = document.getElementById("social-avatar-preview");
+    savedPreview.src = result.profile.avatar_url || "";
+    savedPreview.hidden = !result.profile.avatar_url;
     socialRenderProfile(socialMyProfile, result.profile, { isOwner: true });
     save.textContent = "Save profile changes";
     socialSetStatus(socialProfileStatus, "Profile saved! Your handle is @" + result.profile.handle + ".");
