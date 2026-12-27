@@ -1195,6 +1195,29 @@ body > .christmas-snow-layer > .christmas-side-lights {
 }
 
 
+
+/* Creator profiles, follows, and private-storage video feed */
+#community-feed h3 { color:#8b1e45; margin:8px 0 14px; }
+.social-profile-box,.social-follow-box { margin-bottom:12px; }
+.social-divider { border:0; border-top:1px solid #e8def1; margin:24px 0; }
+.social-help { font-size:13px; opacity:.75; margin:-5px 0 12px; }
+.social-feed-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.social-profile-card { margin-top:12px; padding:14px; border-radius:14px; background:#f7f0ff; overflow-wrap:anywhere; }
+.social-profile-card button,.social-post-card button,.social-video-card button { margin:8px 8px 0 0; border:0; border-radius:9px; padding:8px 12px; cursor:pointer; background:#eadcff; color:#42205f; font-weight:bold; }
+.social-post-card,.social-video-card { margin-top:14px; padding:16px; border:1px solid #e8def1; border-radius:16px; background:#fff; overflow-wrap:anywhere; }
+.social-post-card p { white-space:pre-wrap; line-height:1.55; margin-top:8px; }
+.social-post-meta { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; opacity:.8; }
+.social-video-card video { display:block; width:100%; max-height:520px; margin-top:10px; border-radius:12px; background:#100b1d; }
+#community-feed .social-follow-box input { flex:1; min-width:160px; }
+body.night-purple #community-feed h3 { color:#e7caff; }
+body.night-purple .social-profile-card { background:#302148; }
+body.night-purple .social-post-card,body.night-purple .social-video-card { background:#211832; color:#f6edff; border-color:#a77bd055; }
+body.night-purple .social-divider { border-color:#a77bd055; }
+body.red-theme #community-feed h3 { color:#ffb4c1; }
+body.red-theme .social-profile-card { background:#451323; }
+body.red-theme .social-post-card,body.red-theme .social-video-card { background:#2a0b16; color:#ffe8ec; border-color:#fb718555; }
+body.red-theme .social-divider { border-color:#fb718555; }
+
 /* Discover China public social feed */
 #community-feed { padding: 34px 16px; background: linear-gradient(135deg,#fff7e8,#f3e8ff); }
 #community-feed .feed-panel { max-width: 760px; margin: 22px auto 0; padding: 22px; border-radius: 20px; background: #fff; color: #29213a; box-shadow: 0 8px 28px #38204a18; }
@@ -1523,21 +1546,61 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- PUBLIC COMMUNITY FEED -->
 <section id="community-feed">
   <h2>Discover China Community 🌏</h2>
-  <p class="intro">Share a thought, question, or China discovery with everyone!</p>
+  <p class="intro">Create a creator profile, share posts, follow creators, and discover short videos!</p>
   <div class="feed-panel">
-    <form id="community-feed-form" class="feed-compose">
-      <label for="feed-nickname">Your nickname (1–20 characters)</label>
-      <input id="feed-nickname" maxlength="20" autocomplete="nickname" placeholder="Choose a nickname" required>
-      <label for="feed-post-text">Your post (up to 300 characters)</label>
-      <textarea id="feed-post-text" maxlength="300" placeholder="What's happening in your world of China?"></textarea>
-      <div class="feed-actions">
-        <button class="btn" id="feed-publish" type="submit">Publish post ✨</button>
-        <button class="btn" id="feed-refresh" type="button">Refresh feed ↻</button>
-      </div>
+    <div class="social-profile-box">
+      <h3>Your creator profile</h3>
+      <form id="social-profile-form" class="feed-compose">
+        <label for="social-handle">Creator handle (3–20 letters, numbers, or _)</label>
+        <input id="social-handle" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="example_creator" required>
+        <label for="social-bio">Short bio (up to 160 characters)</label>
+        <textarea id="social-bio" maxlength="160" placeholder="A little about your interests…"></textarea>
+        <button class="btn" id="social-profile-save" type="submit">Create my profile ✨</button>
+      </form>
+      <p class="feed-status" id="social-profile-status" role="status" aria-live="polite">Create a profile to start posting.</p>
+      <div id="social-my-profile"></div>
+    </div>
+    <hr class="social-divider">
+    <div class="social-follow-box">
+      <h3>Find a creator</h3>
+      <form id="social-find-form" class="feed-actions">
+        <input id="social-find-handle" maxlength="20" placeholder="Creator handle" aria-label="Creator handle">
+        <button class="btn" type="submit">View profile</button>
+      </form>
+      <div id="social-found-profile"></div>
+    </div>
+    <hr class="social-divider">
+    <h3>Share a post</h3>
+    <form id="social-post-form" class="feed-compose">
+      <label for="social-post-text">Your post (up to 500 characters)</label>
+      <textarea id="social-post-text" maxlength="500" placeholder="Share a thought or China discovery…" required></textarea>
+      <button class="btn" id="social-post-submit" type="submit">Publish post ✨</button>
     </form>
-    <p class="feed-status" id="feed-status" role="status" aria-live="polite">Loading posts…</p>
-    <div id="community-feed-posts" aria-live="polite"></div>
-    <p style="font-size:13px;line-height:1.5;margin-top:16px;opacity:.8;">Posts are public and appear immediately. Use a nickname, not your real name, and never share your address, phone number, school, passwords, or other private information. Keep posts respectful.</p>
+    <hr class="social-divider">
+    <h3>Upload a short video 🎬</h3>
+    <p class="social-help">MP4, WebM, or MOV · up to 3 minutes · maximum 50 MB</p>
+    <form id="social-video-form" class="feed-compose">
+      <label for="social-video-caption">Caption (up to 180 characters)</label>
+      <input id="social-video-caption" maxlength="180" placeholder="Add a caption">
+      <label for="social-video-file">Choose a video</label>
+      <input id="social-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" required>
+      <button class="btn" id="social-video-submit" type="submit">Upload video 🎥</button>
+    </form>
+    <hr class="social-divider">
+    <div class="social-feed-heading">
+      <h3>Community posts</h3>
+      <div class="feed-actions">
+        <button class="btn" id="social-all-feed" type="button">Everyone</button>
+        <button class="btn" id="social-following-feed" type="button">Following</button>
+        <button class="btn" id="social-refresh" type="button">Refresh ↻</button>
+      </div>
+    </div>
+    <p class="feed-status" id="social-status" role="status" aria-live="polite">Loading community…</p>
+    <div id="social-posts" aria-live="polite"></div>
+    <hr class="social-divider">
+    <h3>Community videos</h3>
+    <div id="social-videos" aria-live="polite"></div>
+    <p style="font-size:13px;line-height:1.5;margin-top:18px;opacity:.8;">Public content can be seen by others. Use a nickname. Never post your real name, face, school uniform, school, address, phone number, passwords, or live location. Report inappropriate content and be respectful.</p>
   </div>
 </section>
 
@@ -2335,127 +2398,343 @@ loadChatMessages();
 
 
 
-/* Discover China public community feed.
-   Feed posts share the existing Supabase chat_messages table and send/delete functions. */
-const FEED_PREFIX = "POST:";
-const feedForm = document.getElementById("community-feed-form");
-const feedStatus = document.getElementById("feed-status");
-const feedList = document.getElementById("community-feed-posts");
-const feedNickname = document.getElementById("feed-nickname");
-const feedText = document.getElementById("feed-post-text");
-const feedPublish = document.getElementById("feed-publish");
+/* Discover China social API: pseudonymous profiles, posts, follows, and short videos. */
+const SOCIAL_API_URL = CHAT_SUPABASE_URL + "/functions/v1/social-api";
+const SOCIAL_HANDLE_KEY = "discoverChinaCreatorHandle";
+const socialProfileForm = document.getElementById("social-profile-form");
+const socialProfileStatus = document.getElementById("social-profile-status");
+const socialMyProfile = document.getElementById("social-my-profile");
+const socialStatus = document.getElementById("social-status");
+const socialPosts = document.getElementById("social-posts");
+const socialVideos = document.getElementById("social-videos");
+let socialCurrentProfile = null;
+let socialFeedMode = "feed";
 
-async function loadCommunityFeed() {
-  feedStatus.textContent = "Loading posts…";
-  try {
-    const [ownerHash, response] = await Promise.all([
-      hashChatOwnerToken(getChatOwnerToken()),
-      fetch(CHAT_REST_URL + "?select=id,nickname,message,created_at,owner_token_hash&order=created_at.desc&limit=100", {
-        headers: { "apikey": CHAT_PUBLISHABLE_KEY }
-      })
-    ]);
-    if (!response.ok) throw new Error("Could not load posts (" + response.status + ").");
-    const rows = await response.json();
-    const posts = rows.filter(row => typeof row.message === "string" && row.message.startsWith(FEED_PREFIX));
-    feedList.replaceChildren();
-    if (!posts.length) {
-      const empty = document.createElement("p");
-      empty.className = "feed-empty";
-      empty.textContent = "No posts yet. Be the first to share something! 🐼";
-      feedList.appendChild(empty);
-    }
-    posts.forEach(post => {
-      const card = document.createElement("article");
-      card.className = "feed-post-card";
-      const head = document.createElement("div");
-      head.className = "feed-post-head";
-      const author = document.createElement("strong");
-      author.textContent = post.nickname || "Visitor";
-      const time = document.createElement("time");
-      time.dateTime = post.created_at;
-      const date = new Date(post.created_at);
-      time.textContent = date.toLocaleString();
-      head.append(author, time);
-      const body = document.createElement("p");
-      body.className = "feed-post-text";
-      body.textContent = post.message.slice(FEED_PREFIX.length);
-      card.append(head, body);
-      if (post.owner_token_hash && post.owner_token_hash === ownerHash) {
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "feed-delete";
-        del.textContent = "Delete my post";
-        del.addEventListener("click", async () => {
-          if (!confirm("Delete your post? This cannot be undone.")) return;
-          del.disabled = true;
-          del.textContent = "Deleting…";
-          try {
-            const deleteResponse = await fetch(CHAT_DELETE_FUNCTION_URL, {
-              method: "POST",
-              headers: chatHeaders(),
-              body: JSON.stringify({ id: post.id, ownerToken: getChatOwnerToken() })
-            });
-            const result = await deleteResponse.json().catch(() => ({}));
-            if (!deleteResponse.ok || !result.success) throw new Error(result.error || "Post could not be deleted.");
-            feedStatus.textContent = "Your post was deleted.";
-            await loadCommunityFeed();
-          } catch (error) {
-            feedStatus.textContent = error.message || "Could not delete this post.";
-            del.disabled = false;
-            del.textContent = "Delete my post";
-          }
-        });
-        card.appendChild(del);
-      }
-      feedList.appendChild(card);
-    });
-    feedStatus.textContent = posts.length + (posts.length === 1 ? " public post" : " public posts");
-  } catch (error) {
-    console.error("Discover China feed load error:", error);
-    feedStatus.textContent = error instanceof TypeError
-      ? "Connection failed. Please refresh and try again."
-      : (error.message || "Could not load the feed.");
-  }
+async function socialRequest(action, values = {}) {
+  const response = await fetch(SOCIAL_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": CHAT_PUBLISHABLE_KEY },
+    body: JSON.stringify({ action, ownerToken: getChatOwnerToken(), ...values })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Social feature failed (" + response.status + ").");
+  return result;
 }
-
-feedForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  const nickname = feedNickname.value.trim();
-  const postText = feedText.value.trim();
-  if (!nickname || nickname.length > 20 || !postText || postText.length > 300) {
-    feedStatus.textContent = "Please enter a nickname and a post (1–300 characters).";
+function socialSetStatus(element, message, isError = false) {
+  element.textContent = message;
+  element.style.color = isError ? "#c02626" : "";
+}
+function socialButton(label, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", action);
+  return button;
+}
+function socialRenderProfile(target, profile, counts = {}) {
+  target.replaceChildren();
+  const card = document.createElement("div");
+  card.className = "social-profile-card";
+  const title = document.createElement("strong");
+  title.textContent = "@" + profile.handle;
+  const bio = document.createElement("p");
+  bio.textContent = profile.bio || "No bio yet.";
+  const stats = document.createElement("p");
+  stats.textContent = (counts.followers ?? "—") + " followers · " + (counts.following ?? "—") + " following";
+  card.append(title, bio, stats);
+  if (counts.isOwner) {
+    const edit = socialButton("Edit profile", () => {
+      document.getElementById("social-handle").value = profile.handle;
+      document.getElementById("social-bio").value = profile.bio || "";
+      socialProfileStatus.textContent = "Change your handle or bio, then save.";
+    });
+    card.appendChild(edit);
+  } else if (socialCurrentProfile) {
+    const follow = socialButton("Follow", async () => {
+      follow.disabled = true;
+      try {
+        await socialRequest("follow", { handle: profile.handle });
+        follow.textContent = "Following ✓";
+        socialSetStatus(socialStatus, "You are now following @" + profile.handle + ".");
+      } catch (error) {
+        socialSetStatus(socialStatus, error.message, true);
+        follow.disabled = false;
+      }
+    });
+    card.appendChild(follow);
+  }
+  target.appendChild(card);
+}
+async function socialLoadMyProfile() {
+  const savedHandle = localStorage.getItem(SOCIAL_HANDLE_KEY);
+  if (!savedHandle) {
+    socialSetStatus(socialProfileStatus, "Choose a creator handle to create your profile.");
     return;
   }
-  feedPublish.disabled = true;
-  feedPublish.textContent = "Publishing…";
-  feedStatus.textContent = "Publishing your post…";
   try {
-    const response = await fetch(CHAT_FUNCTION_URL, {
-      method: "POST",
-      headers: chatHeaders(),
-      body: JSON.stringify({
-        nickname,
-        message: FEED_PREFIX + postText,
-        ownerToken: getChatOwnerToken()
-      })
+    const result = await socialRequest("get-profile", { handle: savedHandle });
+    socialCurrentProfile = result.profile;
+    document.getElementById("social-handle").value = result.profile.handle;
+    document.getElementById("social-bio").value = result.profile.bio || "";
+    socialRenderProfile(socialMyProfile, result.profile, {
+      followers: result.followers, following: result.following, isOwner: true
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) throw new Error(result.error || "Post could not be published (" + response.status + ").");
-    feedText.value = "";
-    feedStatus.textContent = "Your post is live! 🎉";
-    await loadCommunityFeed();
+    document.getElementById("social-profile-save").textContent = "Save profile changes";
+    socialSetStatus(socialProfileStatus, "Your creator profile is ready.");
   } catch (error) {
-    console.error("Discover China feed publish error:", error);
-    feedStatus.textContent = error instanceof TypeError
-      ? "Connection failed. Please try again."
-      : (error.message || "Something went wrong while publishing.");
+    localStorage.removeItem(SOCIAL_HANDLE_KEY);
+    socialCurrentProfile = null;
+    socialSetStatus(socialProfileStatus, "Create your profile below to get started.");
+  }
+}
+socialProfileForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const handle = document.getElementById("social-handle").value.trim();
+  const bio = document.getElementById("social-bio").value.trim();
+  const save = document.getElementById("social-profile-save");
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(handle)) {
+    socialSetStatus(socialProfileStatus, "Use 3–20 letters, numbers, or underscores.", true);
+    return;
+  }
+  save.disabled = true;
+  try {
+    const result = socialCurrentProfile
+      ? await socialRequest("update-profile", { handle, bio })
+      : await socialRequest("create-profile", { handle, bio });
+    socialCurrentProfile = result.profile;
+    localStorage.setItem(SOCIAL_HANDLE_KEY, result.profile.handle);
+    socialRenderProfile(socialMyProfile, result.profile, { isOwner: true });
+    save.textContent = "Save profile changes";
+    socialSetStatus(socialProfileStatus, "Profile saved! Your handle is @" + result.profile.handle + ".");
+    await socialLoadFeed();
+    await socialLoadVideos();
+  } catch (error) {
+    socialSetStatus(socialProfileStatus, error.message, true);
   } finally {
-    feedPublish.disabled = false;
-    feedPublish.textContent = "Publish post ✨";
+    save.disabled = false;
   }
 });
-document.getElementById("feed-refresh").addEventListener("click", loadCommunityFeed);
-loadCommunityFeed();
+document.getElementById("social-find-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const handle = document.getElementById("social-find-handle").value.trim();
+  const target = document.getElementById("social-found-profile");
+  target.textContent = "Looking up profile…";
+  try {
+    const result = await socialRequest("get-profile", { handle });
+    socialRenderProfile(target, result.profile, result);
+  } catch (error) {
+    target.textContent = error.message;
+  }
+});
+document.getElementById("social-post-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const field = document.getElementById("social-post-text");
+  const button = document.getElementById("social-post-submit");
+  const text = field.value.trim();
+  if (!socialCurrentProfile) {
+    socialSetStatus(socialStatus, "Create your creator profile first.", true);
+    return;
+  }
+  if (!text || text.length > 500) return;
+  button.disabled = true;
+  try {
+    await socialRequest("create-post", { text });
+    field.value = "";
+    socialSetStatus(socialStatus, "Your post is published! 🎉");
+    socialFeedMode = "feed";
+    await socialLoadFeed();
+  } catch (error) {
+    socialSetStatus(socialStatus, error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+async function socialLoadFeed() {
+  socialSetStatus(socialStatus, "Loading posts…");
+  try {
+    const result = await socialRequest(socialFeedMode);
+    socialPosts.replaceChildren();
+    if (!result.posts?.length) {
+      const empty = document.createElement("p");
+      empty.className = "feed-empty";
+      empty.textContent = socialFeedMode === "following-feed"
+        ? "No posts from followed creators yet. Find creators above and follow them!"
+        : "No posts yet. Be the first to share something! 🐼";
+      socialPosts.appendChild(empty);
+    }
+    (result.posts || []).forEach(post => {
+      const card = document.createElement("article");
+      card.className = "social-post-card";
+      const meta = document.createElement("div");
+      meta.className = "social-post-meta";
+      const author = document.createElement("strong");
+      author.textContent = "@" + (post.creator_profiles?.handle || "creator");
+      const time = document.createElement("time");
+      time.dateTime = post.created_at;
+      time.textContent = new Date(post.created_at).toLocaleString();
+      meta.append(author, time);
+      const body = document.createElement("p");
+      body.textContent = post.body;
+      const report = socialButton("Report post", async () => {
+        const reason = prompt("Report reason: spam, bullying, privacy, unsafe, or other");
+        if (!["spam","bullying","privacy","unsafe","other"].includes(reason)) return;
+        try {
+          await socialRequest("report", { targetType:"post", targetId:post.id, reason });
+          socialSetStatus(socialStatus, "Report submitted for review.");
+        } catch (error) { socialSetStatus(socialStatus, error.message, true); }
+      });
+      card.append(meta, body, report);
+      socialPosts.appendChild(card);
+    });
+    socialSetStatus(socialStatus, (result.posts || []).length + " posts loaded.");
+  } catch (error) {
+    socialSetStatus(socialStatus, error.message + " Create your profile first if you haven't yet.", true);
+  }
+}
+document.getElementById("social-all-feed").addEventListener("click", () => {
+  socialFeedMode = "feed";
+  socialLoadFeed();
+});
+document.getElementById("social-following-feed").addEventListener("click", () => {
+  socialFeedMode = "following-feed";
+  socialLoadFeed();
+});
+document.getElementById("social-refresh").addEventListener("click", () => {
+  socialLoadFeed();
+  socialLoadVideos();
+});
+
+function socialGetVideoDuration(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      const duration = video.duration;
+      URL.revokeObjectURL(url);
+      if (!Number.isFinite(duration)) reject(new Error("Could not read video length."));
+      else resolve(duration);
+    };
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("This video could not be opened. Try MP4, WebM, or MOV."));
+    };
+    video.src = url;
+  });
+}
+document.getElementById("social-video-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const fileInput = document.getElementById("social-video-file");
+  const captionInput = document.getElementById("social-video-caption");
+  const button = document.getElementById("social-video-submit");
+  const file = fileInput.files?.[0];
+  if (!socialCurrentProfile) {
+    socialSetStatus(socialStatus, "Create your creator profile first.", true);
+    return;
+  }
+  if (!file) return;
+  if (file.size > 50 * 1024 * 1024) {
+    socialSetStatus(socialStatus, "Video must be 50 MB or smaller.", true);
+    return;
+  }
+  if (!["video/mp4","video/webm","video/quicktime"].includes(file.type)) {
+    socialSetStatus(socialStatus, "Choose an MP4, WebM, or MOV video.", true);
+    return;
+  }
+  button.disabled = true;
+  try {
+    socialSetStatus(socialStatus, "Checking video length…");
+    const durationSeconds = await socialGetVideoDuration(file);
+    if (durationSeconds > 180 || durationSeconds < 1) throw new Error("Videos must be between 1 second and 3 minutes.");
+    socialSetStatus(socialStatus, "Preparing secure upload…");
+    const upload = await socialRequest("video-upload-url", {
+      mimeType:file.type, size:file.size, durationSeconds
+    });
+    const uploadUrl = CHAT_SUPABASE_URL + "/storage/v1/object/upload/sign/" +
+      upload.path.split("/").map(encodeURIComponent).join("/") + "?token=" + encodeURIComponent(upload.token);
+    const uploaded = await fetch(uploadUrl, {
+      method:"PUT",
+      headers:{"Content-Type":file.type,"x-upsert":"false"},
+      body:file
+    });
+    if (!uploaded.ok) {
+      const detail = await uploaded.json().catch(() => ({}));
+      throw new Error(detail.message || "Video upload failed (" + uploaded.status + ").");
+    }
+    await socialRequest("finish-video-upload", {
+      path:upload.path, durationSeconds, mimeType:file.type, caption:captionInput.value.trim()
+    });
+    fileInput.value = "";
+    captionInput.value = "";
+    socialSetStatus(socialStatus, "Video uploaded! 🎬");
+    await socialLoadVideos();
+  } catch (error) {
+    socialSetStatus(socialStatus, error.message || "Video upload failed.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+async function socialLoadVideos() {
+  try {
+    const result = await socialRequest("video-feed");
+    socialVideos.replaceChildren();
+    if (!result.videos?.length) {
+      const empty = document.createElement("p");
+      empty.className = "feed-empty";
+      empty.textContent = "No community videos yet.";
+      socialVideos.appendChild(empty);
+    }
+    (result.videos || []).forEach(video => {
+      if (!video.playbackUrl) return;
+      const card = document.createElement("article");
+      card.className = "social-video-card";
+      const heading = document.createElement("strong");
+      heading.textContent = "@" + (video.creator_profiles?.handle || "creator");
+      const caption = document.createElement("p");
+      caption.textContent = video.caption || "";
+      const player = document.createElement("video");
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = "metadata";
+      player.src = video.playbackUrl;
+      card.append(heading, caption, player);
+      if (socialCurrentProfile && video.creator_id === socialCurrentProfile.id) {
+        const remove = socialButton("Delete my video", async () => {
+          if (!confirm("Delete this video?")) return;
+          remove.disabled = true;
+          try {
+            await socialRequest("delete-video", { videoId:video.id });
+            await socialLoadVideos();
+            socialSetStatus(socialStatus, "Video deleted.");
+          } catch (error) {
+            remove.disabled = false;
+            socialSetStatus(socialStatus, error.message, true);
+          }
+        });
+        card.appendChild(remove);
+      } else {
+        const report = socialButton("Report video", async () => {
+          const reason = prompt("Report reason: spam, bullying, privacy, unsafe, or other");
+          if (!["spam","bullying","privacy","unsafe","other"].includes(reason)) return;
+          try {
+            await socialRequest("report", { targetType:"video", targetId:video.id, reason });
+            socialSetStatus(socialStatus, "Report submitted for review.");
+          } catch (error) { socialSetStatus(socialStatus, error.message, true); }
+        });
+        card.appendChild(report);
+      }
+      socialVideos.appendChild(card);
+    });
+  } catch (error) {
+    socialVideos.textContent = "Create your profile to load community videos. " + error.message;
+  }
+}
+socialLoadMyProfile().then(() => {
+  if (socialCurrentProfile) {
+    socialLoadFeed();
+    socialLoadVideos();
+  }
+});
 
 
 /* Discover AI assistant frontend. The server function keeps the AI secret key private. */
