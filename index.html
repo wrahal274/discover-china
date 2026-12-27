@@ -1552,8 +1552,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="social-profile-box">
       <h3>Your creator profile</h3>
       <form id="social-profile-form" class="feed-compose">
-        <label for="social-handle">Creator handle (3–20 letters, numbers, or _)</label>
-        <input id="social-handle" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="example_creator" required>
+        <label for="social-handle">Creator handle (3–20 letters, numbers, or _; capitals allowed)</label>
+        <input id="social-handle" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Example_Creator" required>
         <label for="social-bio">Short bio (up to 160 characters)</label>
         <textarea id="social-bio" maxlength="160" placeholder="A little about your interests…"></textarea>
         <label for="social-avatar-file">Profile picture (JPG, PNG, or WebP; max 2 MB)</label>
@@ -2484,14 +2484,15 @@ function socialRenderProfile(target, profile, counts = {}) {
   target.appendChild(card);
 }
 async function socialLoadMyProfile() {
-  const savedHandle = localStorage.getItem(SOCIAL_HANDLE_KEY);
-  if (!savedHandle) {
-    socialSetStatus(socialProfileStatus, "Choose a creator handle to create your profile.");
-    return;
-  }
   try {
-    const result = await socialRequest("get-profile", { handle: savedHandle });
+    const result = await socialRequest("get-my-profile");
+    if (!result.profile) {
+      socialCurrentProfile = null;
+      socialSetStatus(socialProfileStatus, "Choose a creator handle to create your profile.");
+      return;
+    }
     socialCurrentProfile = result.profile;
+    localStorage.setItem(SOCIAL_HANDLE_KEY, result.profile.handle);
     document.getElementById("social-handle").value = result.profile.handle;
     document.getElementById("social-bio").value = result.profile.bio || "";
     const avatarPreview = document.getElementById("social-avatar-preview");
@@ -2501,11 +2502,9 @@ async function socialLoadMyProfile() {
       followers: result.followers, following: result.following, isOwner: true
     });
     document.getElementById("social-profile-save").textContent = "Save profile changes";
-    socialSetStatus(socialProfileStatus, "Your creator profile is ready.");
+    socialSetStatus(socialProfileStatus, "Your creator profile is saved and ready.");
   } catch (error) {
-    localStorage.removeItem(SOCIAL_HANDLE_KEY);
-    socialCurrentProfile = null;
-    socialSetStatus(socialProfileStatus, "Create your profile below to get started.");
+    socialSetStatus(socialProfileStatus, error.message || "Could not load your saved profile. Please refresh.");
   }
 }
 document.getElementById("social-avatar-file").addEventListener("change", event => {
@@ -2564,7 +2563,7 @@ socialProfileForm.addEventListener("submit", async event => {
     savedPreview.hidden = !result.profile.avatar_url;
     socialRenderProfile(socialMyProfile, result.profile, { isOwner: true });
     save.textContent = "Save profile changes";
-    socialSetStatus(socialProfileStatus, "Profile saved! Your handle is @" + result.profile.handle + ".");
+    socialSetStatus(socialProfileStatus, "Profile saved to your account on this device. You can leave and come back later — it will still be here. @" + result.profile.handle);
     await socialLoadFeed();
     await socialLoadVideos();
   } catch (error) {
